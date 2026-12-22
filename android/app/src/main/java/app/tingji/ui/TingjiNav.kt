@@ -17,6 +17,7 @@ fun TingjiNav(repository: AppRepository) {
                 repository = repository,
                 onOpen = { id -> navController.navigate("detail/$id?auto=0") },
                 onRecord = { navController.navigate("record") },
+                onImported = { id -> navController.navigate("detail/$id?auto=1") },
                 onSettings = { navController.navigate("settings") },
             )
         }

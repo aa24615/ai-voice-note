@@ -97,6 +97,7 @@ Page({
     this.setData({
       missing: false,
       title: view.title,
+      imported: Boolean(view.imported),
       remark: view.remark,
       timeText: view.timeText,
       durationText: view.durationText,

@@ -3,6 +3,10 @@
 package app.tingji.ui
 
 import android.app.DatePickerDialog
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import app.tingji.RecordingImport
 import android.content.DialogInterface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -64,6 +68,7 @@ fun NotesScreen(
     repository: AppRepository,
     onOpen: (String) -> Unit,
     onRecord: () -> Unit,
+    onImported: (String) -> Unit,
     onSettings: () -> Unit,
 ) {
     val notes by repository.notes.collectAsState()
@@ -72,6 +77,33 @@ fun NotesScreen(
     var start by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     var end by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     var menu by remember { mutableStateOf(false) }
+    val context = LocalContext.current.applicationContext
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) repository.importAudio(context, uri)
+    }
+    val state by repository.recordingImport.collectAsState()
+    when (val current = state) {
+        RecordingImport.Idle -> Unit
+        RecordingImport.Converting -> AlertDialog(
+            onDismissRequest = {}, confirmButton = {},
+            title = { Text("正在导入录音") }, text = { Text("正在本机转换音频，完成后自动转写。") },
+        )
+        is RecordingImport.Failed -> {
+            val close = { repository.recordingImport.value = RecordingImport.Idle }
+            AlertDialog(
+                onDismissRequest = close, title = { Text("导入失败") }, text = { Text(current.message) },
+                confirmButton = { TextButton(onClick = close) { Text("知道了") } },
+            )
+        }
+        is RecordingImport.Saved -> LaunchedEffect(current.id) {
+            query = ""
+            period = RecordingPeriod.All
+            start = null
+            end = null
+            repository.recordingImport.value = RecordingImport.Idle
+            onImported(current.id)
+        }
+    }
     val zone = ZoneId.systemDefault()
     val range = period.range(LocalDate.now(zone), start, end)
     val matches = remember(notes, query, zone, range) { range.filter(notes, query, zone) }
@@ -97,15 +129,18 @@ fun NotesScreen(
             )
         },
         bottomBar = {
-            Button(
-                onClick = onRecord,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = RecordRed, contentColor = AccentInk),
-            ) {
-                Text("开始录音", fontSize = 16.sp)
+            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(
+                    onClick = { picker.launch(arrayOf("audio/*")) },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                ) { Text("导入录音", color = Accent, fontSize = 16.sp) }
+                Button(
+                    onClick = onRecord,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = RecordRed, contentColor = AccentInk),
+                ) { Text("开始录音", fontSize = 16.sp) }
             }
         },
     ) { padding ->

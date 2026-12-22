@@ -57,7 +57,14 @@ function recordingEdits(note, title, remark) {
   return patch;
 }
 
+function importedTitle(filename) {
+  if (typeof filename !== "string") return "";
+  const base = filename.split(/[\\/]/).pop().replace(/\.[^.]+$/, "").replace(/[\x00-\x1f]+/g, " ").trim();
+  return base.slice(0, 120).replace(/[\ud800-\udbff]$/, "").trim();
+}
+
 module.exports = {
+  importedTitle,
   recordingEdits,
   createId,
   formatDuration,

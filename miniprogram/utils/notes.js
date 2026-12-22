@@ -76,20 +76,26 @@ async function getNote(io, id) {
   return null;
 }
 
-async function createNote(io, note) {
-  const notes = await loadNotes(io);
-  notes.push(note);
-  await saveNotes(io, notes);
-  return note;
-}
-
-// 列表编辑和后台总结可能同时写同一个 notes.json。
+// 导入、删除和后台总结共用 notes.json，串行执行完整的读改写操作。
 const updates = new WeakMap();
-function updateNote(io, id, patch) {
+function enqueueWrite(io, operation) {
   const previous = updates.get(io) || Promise.resolve();
-  const next = previous.then(() => applyUpdate(io, id, patch));
+  const next = previous.then(operation);
   updates.set(io, next.catch(() => {}));
   return next;
+}
+
+function createNote(io, note) {
+  return enqueueWrite(io, async () => {
+    const notes = await loadNotes(io);
+    notes.push(note);
+    await saveNotes(io, notes);
+    return note;
+  });
+}
+
+function updateNote(io, id, patch) {
+  return enqueueWrite(io, () => applyUpdate(io, id, patch));
 }
 
 async function applyUpdate(io, id, patch) {
@@ -126,7 +132,11 @@ async function saveTranscript(io, id, transcript, now) {
   });
 }
 
-async function deleteNote(io, id) {
+function deleteNote(io, id) {
+  return enqueueWrite(io, () => applyDelete(io, id));
+}
+
+async function applyDelete(io, id) {
   const notes = await loadNotes(io);
   const note = notes.find((item) => item.id === id);
   if (!note) return null;

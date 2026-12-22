@@ -141,6 +141,14 @@ main { min-width: 0; overflow: auto; position: relative; }
 .toolbar { padding: 0 24px; height: 57px; justify-content: space-between; color: var(--muted); font-size: 13px; }
 .toolbar > span { color: var(--ink); font-weight: 600; }
 .toolbar > span svg { color: var(--accent); }
+#import-audio { color: var(--accent); background: var(--mint); font-weight: 600; }
+#import-audio:hover { background: #cbe6da; }
+#import-progress progress { margin-top: 16px; width: 100%; accent-color: var(--accent); }
+body.dragging::after {
+  content: "松开以导入录音"; position: fixed; inset: 12px; pointer-events: none;
+  display: grid; place-items: center; color: var(--accent); font-size: 22px; font-weight: 600;
+  background: #f0faf5ed; border: 2px dashed var(--accent); border-radius: 16px;
+}
 .center { height: calc(100% - 57px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 60px; }
 .illustration { width: min(350px, 54%, 47vh); margin-bottom: 20px; -webkit-user-drag: none; }
 .center h1 { font-size: 26px; letter-spacing: .5px; }

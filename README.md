@@ -14,6 +14,12 @@ AI声记 (AI Voice Note) is a free, open-source audio notebook for meetings and 
 
 *The screenshots show the macOS app with fictional meeting data. The language links switch the documentation. The app interface is in Simplified Chinese.*
 
+## Import an existing recording
+
+Choose **Import recording** (导入录音) or drop a file onto the desktop window. Use **⌘O** on macOS or **Ctrl+O** on Windows. On Android, tap **导入录音** next to the record button. The app creates a local copy, names the note after the file and starts transcription. The original stays intact, even if you delete the note.
+
+Import one recording at a time, up to **60 minutes**. Desktop accepts MP3, WAV, M4A, AAC, FLAC, OGG, Opus and WebM up to 256 MiB. Codec support varies by device. In WeChat, select an MP3, M4A, AAC or WAV file up to 50 MiB from a chat. Play it back and paste or type the transcript before generating a summary.
+
 ## Check a decision against the recording
 
 “Are volunteers still arriving at nine?” In this book fair meeting, the team moves check-in to **8:30** but keeps the opening at **9:30**. Search for “春季书展” (Spring Book Fair), then drag the playhead to 00:34 and 00:58 to verify both times.

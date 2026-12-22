@@ -51,7 +51,8 @@
     </view>
   </view>
   <button class="btn" wx:if="{{notes.length < total}}" bindtap="onReachBottom">加载更多</button>
-  <view class="dock">
-    <button class="btn btn-record" hover-class="btn-hover" bindtap="startRecord">开始录音</button>
+  <view class="dock btn-row">
+    <button class="btn" disabled="{{importing || !!editingId}}" bindtap="importRecording">导入录音</button>
+    <button class="btn btn-record" disabled="{{importing}}" hover-class="btn-hover" bindtap="startRecord">开始录音</button>
   </view>
 </view>

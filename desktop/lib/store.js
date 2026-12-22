@@ -2,7 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { createId, summaryTitle } = require("./format");
+const { createId, summaryTitle, importedTitle } = require("./format");
 const { applySettings, createEmptyPayload } = require("./sync-payload");
 const { readJson, writeJsonAtomic } = require("./atomic");
 const { writeWavFile, toPcmBuffer, SAMPLE_RATE } = require("./wav");
@@ -180,9 +180,9 @@ function createStore(rootDir) {
     getNote(id) {
       return readNotes().find((note) => note.id === id) || null;
     },
-    createNote({ pcm, durationMs, createdAt } = {}) {
+    createNote({ pcm, durationMs, createdAt, importName } = {}) {
       const bytes = toPcmBuffer(pcm);
-      if (!bytes) {
+      if (!bytes?.length || bytes.length % 2) {
         const error = new Error("没有录音数据");
         error.code = "NO_AUDIO";
         throw error;
@@ -190,11 +190,13 @@ function createStore(rootDir) {
       const id = createId();
       const stamp = createdAt || new Date().toISOString();
       const audioFile = `recordings/${id}.wav`;
-      writeWavFile(path.join(this.recordingDirectory(), `${id}.wav`), bytes, SAMPLE_RATE);
+      const file = path.join(this.recordingDirectory(), `${id}.wav`);
+      const title = importedTitle(importName);
       const computed = Math.round((bytes.length / 2 / SAMPLE_RATE) * 1000);
       const note = normalizeNote({
         id,
-        title: summaryTitle("", stamp),
+        title: title || summaryTitle("", stamp),
+        titleEdited: Boolean(title),
         createdAt: stamp,
         updatedAt: stamp,
         durationMs: Number.isFinite(Number(durationMs)) ? Number(durationMs) : computed,
@@ -209,7 +211,13 @@ function createStore(rootDir) {
       });
       const notes = readNotes();
       notes.push(note);
-      writeNotes(notes);
+      writeWavFile(file, bytes, SAMPLE_RATE);
+      try {
+        writeNotes(notes);
+      } catch (error) {
+        fs.rmSync(file, { force: true });
+        throw error;
+      }
       return clone(note);
     },
     updateNote(id, patch) {

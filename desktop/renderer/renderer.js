@@ -37,6 +37,7 @@ $("manage-profiles").onclick = () => tingji.openSettings("summary");
 function showView(name) {
   for (const key of ["placeholder", "record", "detail"]) $("view-" + key).hidden = key !== name;
   $("record-toggle").hidden = name !== "detail";
+  $("import-audio").disabled = name === "record";
   $("page-label").lastChild.textContent = name === "detail" ? "录音详情" : "录音";
   noteList.inert = name === "record";
 }
@@ -430,11 +431,15 @@ async function stopRecording() {
     showView(selectedId ? "detail" : "placeholder");
     return;
   }
+  openRecording(saved.note);
+}
+
+function openRecording(note) {
   resetFilters();
-  notes.unshift(saved.note);
-  selectNote(saved.note.id);
+  notes.unshift(note);
+  selectNote(note.id);
   noteList.scrollTop = 0;
-  transcribe(saved.note.id);
+  transcribe(note.id);
 }
 
 async function toggleRecording() {

@@ -180,6 +180,7 @@ function registerIpc() {
   ipcMain.handle("app:getSnapshot", () => invoke(() => getDesktop().getSnapshot()));
   ipcMain.handle("notes:saveRecording", (_event, payload) => invoke(() => getDesktop().saveRecording({
     pcm: payload && payload.pcm,
+    importName: payload?.importName,
     durationMs: payload && payload.durationMs,
   })));
   ipcMain.handle("notes:transcribe", (_event, id) => invoke(() => getDesktop().transcribeNote(id)));

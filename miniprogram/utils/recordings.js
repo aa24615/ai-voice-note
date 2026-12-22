@@ -22,7 +22,7 @@ async function saveNewRecording(io, input) {
 
 async function replaceRecording(io, input) {
   const existing = await getNote(io, input.noteId);
-  if (!existing) return null;
+  if (!existing || existing.imported) return null;
   const recorded = noteFromRecording({
     id: existing.id,
     createdAt: existing.createdAt,

@@ -45,12 +45,16 @@
     <main>
       <header class="toolbar">
         <span id="page-label" data-icon="wave">录音</span>
-        <button id="open-folder" data-icon="folder">录音目录</button>
+        <div class="actions">
+          <input type="file" id="audio-file" accept=".mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.webm" hidden>
+          <button id="import-audio" data-icon="upload" title="选择或拖入一个音频文件，最长 60 分钟，最大 256 MiB">导入录音</button>
+          <button id="open-folder" data-icon="folder">录音目录</button>
+        </div>
       </header>
       <section id="view-placeholder" class="center">
         <img class="illustration" src="recorder.svg" alt="">
         <h1>让每一句讨论，都转化为行动。</h1>
-        <p>录音自动转成文字，随时回听、编辑和生成总结。</p>
+        <p>直接录音，或拖入音频文件，在本机自动转写。</p>
         <button id="start-record" class="record large" data-icon="mic">开始录音<kbd data-key="R"></kbd></button>
         <small data-icon="lock">音频只保存在这台设备</small>
       </section>
@@ -136,6 +140,10 @@
       </div>
     </form>
   </dialog>
+  <dialog id="import-progress" aria-label="导入录音">
+    <p role="status">正在本机转换录音…</p>
+    <progress></progress>
+  </dialog>
   <dialog id="message-dialog">
     <p id="message-text"></p>
     <div class="actions"><button id="message-ok" class="primary">知道了</button></div>
@@ -143,6 +151,7 @@
   <script src="ui.js"></script>
   <script src="pcm.js"></script>
   <script src="player.js"></script>
+  <script src="import.js"></script>
   <script src="../lib/recording-filter.js"></script>
   <script src="renderer.js"></script>
 </body>

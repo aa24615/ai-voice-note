@@ -5,6 +5,7 @@ const { getIo } = require("../../utils/wx-io.js");
 const { loadNotes, presentNote, saveRecordingInfo } = require("../../utils/notes.js");
 const { showInfo } = require("../../utils/ui.js");
 const { periods, filterNotes } = require("../../utils/recording-filter.js");
+const { chooseRecording, importAudio } = require("../../utils/import-audio.js");
 const pageSize = 50;
 
 function preview(note) {
@@ -27,6 +28,7 @@ Page({
     nameDraft: "",
     remarkDraft: "",
     saving: false,
+    importing: false,
     slogan: copy.SLOGAN,
     emptyText: copy.EMPTY_LIST,
     loadError: "",
@@ -125,6 +127,28 @@ Page({
   },
   openSettings() {
     wx.navigateTo({ url: "/pages/settings/settings" });
+  },
+  async importRecording() {
+    if (this.data.importing || this.data.editingId) return;
+    this.setData({ importing: true });
+    let loading = false;
+    try {
+      const file = await chooseRecording();
+      if (!file) return;
+      wx.showLoading({ title: "正在导入", mask: true });
+      loading = true;
+      const note = await importAudio(getIo(), file);
+      this.resetFilters();
+      await this.reload();
+      wx.navigateTo({ url: "/pages/detail/detail?id=" + note.id });
+    } catch (error) {
+      if (loading) wx.hideLoading();
+      loading = false;
+      showInfo(error.message || "无法导入这条录音。");
+    } finally {
+      if (loading) wx.hideLoading();
+      this.setData({ importing: false });
+    }
   },
   startRecord() {
     wx.navigateTo({ url: "/pages/record/record" });

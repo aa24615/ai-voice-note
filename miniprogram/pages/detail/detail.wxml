@@ -15,13 +15,14 @@
     maxlength="200000"
     value="{{transcript}}"
     bindinput="onTranscript"
-    placeholder="{{pluginReady ? '可以修改转写文字' : pluginHint}}"
+    placeholder="{{imported ? '请手动输入或粘贴转写文字' : pluginReady ? '可以修改转写文字' : pluginHint}}"
     placeholder-style="color:#6B645B"
   />
-  <view wx:if="{{!pluginReady}}" class="hint">{{pluginHint}}</view>
+  <view wx:if="{{imported}}" class="hint">微信语音插件只识别现场录音。可回听导入的音频，输入或粘贴文字后生成总结。</view>
+  <view wx:elif="{{!pluginReady}}" class="hint">{{pluginHint}}</view>
 
   <button class="btn" hover-class="btn-hover" bindtap="saveText">保存转写</button>
-  <button class="btn" hover-class="btn-hover" bindtap="retranscribe">重新转写</button>
+  <button wx:if="{{!imported}}" class="btn" hover-class="btn-hover" bindtap="retranscribe">重新转写</button>
   <text class="label">本次总结</text>
   <picker range="{{profileOptions}}" range-key="label" value="{{profileIndex}}" disabled="{{summaryStatus === 'running'}}" bindchange="selectProfile">
     <view class="input">{{profileOptions[profileIndex].label}} ▾</view>

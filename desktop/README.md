@@ -2,6 +2,12 @@
 
 Windows 和 macOS 使用同一套 Electron 应用。界面是普通 HTML、CSS 和 JavaScript，不使用 React 或 Vue。录音、转写和总结都留在本机；登录只用来同步加密后的接口配置。
 
+## 导入录音
+
+点右上角「导入录音」、按 ⌘O / Ctrl+O 或把文件拖到主窗口。支持 MP3、WAV、M4A、AAC、FLAC、OGG、Opus、WebM，每次一条，最长 60 分钟，最大 256 MiB。部分编码可能无法解码，可先转为标准 PCM WAV。导入和录音不能同时进行。
+
+导入时在本机转换为 16 kHz 单声道 WAV，按文件名创建笔记，清除列表筛选并开始转写。删除笔记只删除应用内副本。运行 `env -u ELECTRON_RUN_AS_NODE ./node_modules/.bin/electron test/import-smoke.cjs` 可测试真实解码和模拟转写。
+
 ## 多个 AI 接口
 
 打开「设置 → 智能总结」，从列表选择「编辑」或点「新增接口」。每条接口填写一次地址、API Key 和温度，点「添加模型」可继续填写模型 ID。接口和模型分别支持「设为默认」，每条接口中带 ✓ 的是默认模型。旧配置里的单个模型会保留。编辑完成后点「保存接口」。提示词单独保存。

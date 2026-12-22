@@ -14,6 +14,12 @@ AI声记 es una aplicación gratuita y de código abierto para grabar reuniones 
 
 *Las capturas muestran la aplicación para macOS con una reunión ficticia. Los enlaces de idioma cambian la documentación. La interfaz de la aplicación está en chino simplificado.*
 
+## Importa una grabación
+
+En el escritorio, pulsa **导入录音** o arrastra un archivo a la ventana. También puedes usar **⌘O** en macOS o **Ctrl+O** en Windows. En Android, toca **导入录音** junto al botón de grabación. La aplicación guarda una copia local, crea una nota con el nombre del archivo y comienza a transcribir. El archivo original se conserva aunque borres la nota.
+
+Importa un archivo a la vez, de hasta **60 minutos**. La versión de escritorio admite MP3, WAV, M4A, AAC, FLAC, OGG, Opus y WebM de hasta 256 MiB. Los códecs disponibles dependen del dispositivo. En WeChat, selecciona un archivo MP3, M4A, AAC o WAV de hasta 50 MiB desde un chat. Escúchalo y escribe o pega la transcripción para generar el resumen.
+
 ## Comprueba una decisión en el audio
 
 «¿Los voluntarios siguen llegando a las nueve?». En la reunión, el equipo adelanta la llegada de los voluntarios a las **8:30** y mantiene la apertura de la feria a las **9:30**. Busca «春季书展» y desplázate por la forma de onda hasta 00:34 y 00:58 para confirmar los dos horarios.

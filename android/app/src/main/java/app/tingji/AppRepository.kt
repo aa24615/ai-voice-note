@@ -1,5 +1,9 @@
 package app.tingji
 
+import android.content.Context
+import android.net.Uri
+import app.tingji.audio.ImportFailure
+import app.tingji.audio.importRecording
 import app.tingji.data.ModelPhase
 import app.tingji.stt.DialogueChoice
 import app.tingji.stt.DialogueModels
@@ -73,6 +77,13 @@ private sealed class Pending {
     data object Download : Pending()
     data class UseRemote(val remote: RemoteConfig) : Pending()
     data class Overwrite(val remote: RemoteConfig) : Pending()
+}
+
+sealed interface RecordingImport {
+    data object Idle : RecordingImport
+    data object Converting : RecordingImport
+    data class Saved(val id: String) : RecordingImport
+    data class Failed(val message: String) : RecordingImport
 }
 
 class AppRepository(
@@ -418,6 +429,23 @@ class AppRepository(
     fun deleteNote(id: String) {
         noteStore.delete(id)
         publishNotes()
+    }
+
+    val recordingImport = MutableStateFlow<RecordingImport>(RecordingImport.Idle)
+
+    fun importAudio(context: Context, uri: Uri) {
+        if (!recordingImport.compareAndSet(RecordingImport.Idle, RecordingImport.Converting)) return
+        scope.launch {
+            recordingImport.value = try {
+                val id = importRecording(context, uri, root) { noteStore.upsert(it) }
+                publishNotes()
+                RecordingImport.Saved(id)
+            } catch (error: ImportFailure) {
+                RecordingImport.Failed(error.message.orEmpty())
+            } catch (_: Exception) {
+                RecordingImport.Failed("无法导入，请检查文件和存储空间，或将音频转为 MP3、WAV 后重试。")
+            }
+        }
     }
 
     fun addRecording(id: String, durationMs: Long) {
