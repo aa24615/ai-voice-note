@@ -1,18 +1,38 @@
-<p align="center"><img src="desktop/renderer/mark.svg" width="76" alt="AI声记"></p>
+<p align="center"><a href="README.md">English</a>  ·  <strong>简体中文</strong>  ·  <a href="README.zh-Hant.md">繁體中文</a>  ·  <a href="README.ja.md">日本語</a>  ·  <a href="README.es.md">Español</a></p>
 
-# AI声记
+<p align="center">
+  <img src="docs/brand.svg" width="100%" alt="AI声记 · AI Voice Note">
+</p>
 
-[English](README.md) · **简体中文** · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [Español](README.es.md)
+<h1 align="center">让每一句讨论，都转化为行动。</h1>
 
-**让每一句讨论，都转化为行动。**
+<p align="center"><a href="https://github.com/aa24615/ai-voice-note/releases/latest"><strong>下载安装包</strong></a>  ·  <a href="server/README.md"><strong>自建服务端</strong></a>  ·  <a href="docs/PRIVACY.md"><strong>数据与隐私</strong></a>  ·  <a href="LICENSE"><strong>MIT 许可</strong></a></p>
 
-AI声记是一款免费开源的录音笔记工具。录完一场会议，你可以回听原声、按发言人校对文字，再选一个 AI 模型，整理出决定、负责人和截止时间。**录音和笔记保存在本机，无需注册即可使用。**
+**AI声记** 是一款开源的会议录音笔记工具。用 Mac、Windows 或 Android 录音、区分发言人、校对原话，再按需整理出决定、负责人和截止时间。
 
-[桌面端](desktop/README.md) · [Android](android/README.md) · [微信小程序](miniprogram/README.md) · [自托管同步](server/README.md) · [隐私说明](docs/PRIVACY.md) · [MIT 许可证](LICENSE)
+| 你想怎么用 | 数据去哪里 |
+| --- | --- |
+| **无需服务端** | 不用注册，也不用填 API Key。下载语音模型后，录音、导入、转写、回听和搜索都在本机完成。 |
+| **自建同步服务** | 用 Docker 或 Node.js 部署到自己的服务器。跨设备同步加密后的接口配置、密钥和提示词，录音、转写和总结不上传到同步服务。 |
+| **自选 AI / Agent** | 可接入本机模型、内网 Agent 或云端服务，支持多个接口和模型。点击「生成总结」时，客户端把转写文字和提示词直接发给所选接口。 |
+
+> **敏感会议怎么用？** 在桌面端或 Android 用本地模型转写，跳过总结，会议内容就留在本机。需要总结时，选用不会对外转发的本机接口。云端接口会收到文字，微信小程序的语音识别由微信处理。
 
 ![AI声记桌面端显示春季书展筹备会的录音波形、场地调整决定和两项待办](docs/screenshots/summary.png)
 
 *以下示例取自 macOS 客户端，使用虚构的书展会议数据。语言切换仅针对文档，应用界面为简体中文。*
+
+## 自建服务端，跨设备同步 AI 配置
+
+只用一台设备可以跳过这一步。想在电脑和手机上复用同一套 AI 配置时，在仓库根目录运行以下命令。Docker 只向本机开放端口，数据保存在 Docker 卷中。
+
+```bash
+docker build -t ai-voice-note-sync ./server
+docker run -d --name ai-voice-note-sync -p 127.0.0.1:8787:8787 -v ai-voice-note-data:/data ai-voice-note-sync
+curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8787/health
+```
+
+健康检查通过后，在同一台电脑的「设置 → 服务器」填入 `http://127.0.0.1:8787`。跨设备使用时，先通过反向代理提供 HTTPS，再在各端填写同一个服务根地址（不加 `/api`），到「账号与同步」注册或登录。也可以[直接用 Node.js 24 部署](server/README.md)。同步服务不提供模型，也不会代发总结请求。
 
 ## 导入已有录音
 
@@ -42,7 +62,11 @@ AI声记是一款免费开源的录音笔记工具。录完一场会议，你可
 
 </details>
 
-**总结使用你选择的接口。** 在「设置 → 智能总结」新增 OpenAI 兼容接口，填写地址和 API Key，再逐个添加模型 ID。每条接口可指定默认模型，所有接口共用总结提示词。
+## 用自己的模型或 Agent 生成总结
+
+在桌面端「设置 → 智能总结」或 Android「设置 → AI 总结接口」新增 OpenAI 兼容接口，填写地址和 API Key，再逐个添加模型 ID。每条接口可指定默认模型，所有接口共用总结提示词。
+
+例如，团队 Agent 提供 `https://ai.example.com/v1/chat/completions` 时，接口地址只填 `https://ai.example.com/v1`，模型 ID 填团队提供的名称。应用会自动补上 `/chat/completions`。可以把共用提示词改成「按决定、负责人、截止时间列成表格，原文没提到的填待确认」。
 
 | 管理接口 | 给一条接口添加多个模型 |
 | --- | --- |
@@ -58,7 +82,7 @@ AI声记是一款免费开源的录音笔记工具。录完一场会议，你可
 | [Android](android/README.md) | Vosk 或本地多人对话模型 | 录音时保持应用在前台，单条最长 60 分钟。 |
 | [微信小程序](miniprogram/README.md) | 微信同声传译插件，由微信服务处理语音 | 单条最长 60 秒。插件不可用时可粘贴文字。 |
 
-首次使用本地转写需要联网下载模型。登录仅用于跨设备同步接口、密钥和提示词。客户端先加密配置，[账号服务器](server/README.md)不接收录音、转写或总结。同一设备上的笔记不按账号隔离。详见[隐私说明](docs/PRIVACY.md)。
+首次使用本地转写需要联网下载模型。桌面端使用 Whisper 普通转写还需在系统中安装 Node.js 24。登录仅用于跨设备同步接口、密钥和提示词。客户端先加密配置，[账号服务器](server/README.md)不接收录音、转写或总结。同一设备上的笔记不按账号隔离。详见[隐私说明](docs/PRIVACY.md)。
 
 ## 从源码启动桌面端
 

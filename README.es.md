@@ -1,18 +1,38 @@
-<p align="center"><img src="desktop/renderer/mark.svg" width="76" alt="AI声记"></p>
+<p align="center"><a href="README.md">English</a>  ·  <a href="README.zh-CN.md">简体中文</a>  ·  <a href="README.zh-Hant.md">繁體中文</a>  ·  <a href="README.ja.md">日本語</a>  ·  <strong>Español</strong></p>
 
-# AI声记
+<p align="center">
+  <img src="docs/brand.svg" width="100%" alt="AI声记 · AI Voice Note">
+</p>
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · **Español**
+<h1 align="center">Convierte cada conversación en acciones concretas.</h1>
 
-**Convierte cada conversación en acciones concretas.**
+<p align="center"><a href="https://github.com/aa24615/ai-voice-note/releases/latest"><strong>Descargar</strong></a>  ·  <a href="server/README.md"><strong>Alojar el servidor</strong></a>  ·  <a href="docs/PRIVACY.md"><strong>Privacidad</strong></a>  ·  <a href="LICENSE"><strong>Licencia MIT</strong></a></p>
 
-AI声记 es una aplicación gratuita y de código abierto para grabar reuniones y entrevistas. Puedes escuchar el audio, corregir la transcripción por hablante y elegir un modelo de IA para resumir las decisiones, los responsables y los plazos. **Las grabaciones y las notas se guardan en tu dispositivo. Puedes empezar sin crear una cuenta.**
+**AI声记** es una aplicación de código abierto para tomar notas de reuniones en macOS, Windows y Android. Graba una conversación, distingue a los participantes y revisa la transcripción mientras escuchas el audio. Si quieres, usa la IA para identificar decisiones, responsables y plazos.
 
-[Escritorio](desktop/README.md) · [Android](android/README.md) · [Miniprograma de WeChat](miniprogram/README.md) · [Servidor propio](server/README.md) · [Privacidad](docs/PRIVACY.md) · [Licencia MIT](LICENSE)
+| Cómo usarla | Adónde van tus datos |
+| --- | --- |
+| **Sin servidor** | No necesitas una cuenta ni una clave de API. Tras descargar el modelo de voz, puedes grabar, importar, transcribir, escuchar y buscar en tu dispositivo. |
+| **Servidor propio** | Usa Docker o Node.js para sincronizar entre dispositivos la configuración, las claves de API y las instrucciones cifradas. El servidor de sincronización no recibe grabaciones, transcripciones ni resúmenes. |
+| **Tu IA o agente** | Conecta modelos locales, agentes internos o servicios en la nube. Puedes elegir entre varias conexiones y modelos. Al solicitar un resumen, la aplicación envía la transcripción y las instrucciones directamente al servicio elegido. |
+
+> **Para reuniones confidenciales**, transcribe en el ordenador o en Android y omite el resumen para que el contenido se quede en el dispositivo. Si necesitas un resumen local, elige un servicio en el mismo dispositivo que no reenvíe solicitudes. Los servicios en la nube reciben el texto. En el miniprograma, WeChat procesa la voz.
 
 ![Grabación de una reunión sobre una feria del libro, con la forma de onda, el cambio de sede y dos tareas](docs/screenshots/summary.png)
 
 *Las capturas muestran la aplicación para macOS con una reunión ficticia. Los enlaces de idioma cambian la documentación. La interfaz de la aplicación está en chino simplificado.*
+
+## Aloja tu propio servidor de sincronización
+
+Si solo usas un dispositivo, puedes omitir este paso. Para compartir la configuración de IA entre el ordenador y el teléfono, ejecuta estos comandos desde la raíz del repositorio. Docker expone el puerto solo en el equipo local y guarda los datos en un volumen con nombre.
+
+```bash
+docker build -t ai-voice-note-sync ./server
+docker run -d --name ai-voice-note-sync -p 127.0.0.1:8787:8787 -v ai-voice-note-data:/data ai-voice-note-sync
+curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8787/health
+```
+
+Tras comprobar el servicio, introduce `http://127.0.0.1:8787` en **设置 → 服务器** en el mismo equipo. Para usar varios dispositivos, configura un proxy inverso con HTTPS. Usa la misma URL raíz sin `/api` en cada dispositivo y regístrate o inicia sesión en **账号与同步**. También puedes [usar Node.js 24](server/README.md). El servidor de sincronización no ejecuta modelos ni reenvía solicitudes de resumen.
 
 ## Importa una grabación
 
@@ -42,7 +62,11 @@ El paquete recomendado para chino ocupa unos 104 MiB y la versión ligera unos 9
 
 </details>
 
+## Conecta tu propio modelo o agente de IA
+
 Para los resúmenes, abre **Ajustes → Resumen con IA** (设置 → 智能总结). Añade una conexión compatible con OpenAI, introduce la URL base y la clave de API y añade los identificadores de los modelos. Cada conexión tiene su propio modelo predeterminado. Todas comparten las instrucciones del resumen.
+
+Si el agente de tu equipo ofrece `https://ai.example.com/v1/chat/completions`, introduce `https://ai.example.com/v1` y el identificador del modelo que te facilite el equipo. La aplicación añade `/chat/completions`. Prueba estas instrucciones: «Organiza las decisiones, los responsables y los plazos en una tabla. Marca los datos que falten como pendientes de confirmación».
 
 | Gestiona las conexiones | Añade varios modelos a una conexión |
 | --- | --- |
@@ -58,7 +82,7 @@ En **Este resumen** (本次总结) puedes cambiar de conexión o modelo sin modi
 | [Android](android/README.md) | Vosk o reconocimiento local con separación de hablantes | Mantén la aplicación en primer plano. Hasta 60 minutos por grabación. |
 | [Miniprograma de WeChat](miniprogram/README.md) | WeChat procesa la voz mediante su complemento | Hasta 60 segundos por grabación. Si el complemento no está disponible, puedes pegar el texto. |
 
-Los modelos locales se descargan la primera vez que los usas. Si inicias sesión, se sincronizan las conexiones, las claves de API y las instrucciones, cifradas en tu dispositivo. El [servidor de sincronización](server/README.md) no recibe grabaciones, transcripciones ni resúmenes. Las cuentas de un mismo dispositivo comparten las notas locales. Consulta la [guía de privacidad](docs/PRIVACY.md).
+Los modelos locales se descargan la primera vez que los usas. Para transcribir con Whisper en el ordenador, instala también Node.js 24. Si inicias sesión, se sincronizan las conexiones, las claves de API y las instrucciones, cifradas en tu dispositivo. El [servidor de sincronización](server/README.md) no recibe grabaciones, transcripciones ni resúmenes. Las cuentas de un mismo dispositivo comparten las notas locales. Consulta la [guía de privacidad](docs/PRIVACY.md).
 
 ## Ejecuta la aplicación de escritorio
 

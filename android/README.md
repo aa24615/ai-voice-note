@@ -1,6 +1,6 @@
 # AI声记 Android
 
-Kotlin + Jetpack Compose 原生应用。录音、转写和总结都留在这台设备上。AI声记服务器只接收注册、登录，以及已经用 AES-GCM 加密的接口配置。
+Kotlin + Jetpack Compose 原生应用。无需登录或搭建服务端即可录音、导入和本机转写。点击「生成总结」时，转写文字和提示词会直接发给所选 OpenAI 兼容接口或 Agent。[自建同步服务](../server/README.md)只管理账号和加密配置。 [了解数据流向](../docs/PRIVACY.md)
 
 ## 导入录音
 

@@ -1,6 +1,13 @@
-# AI声记服务端
+# 自建 AI声记同步服务
 
-AI声记服务端只负责三件事：注册、登录，以及在用户自己的设备之间同步已经加密的接口配置。录音、转写、总结和 API Key 明文都留在设备上。配置 `payload` 按客户端提交的字符串原样保存和返回，服务端没有解密密钥。
+**本地使用可跳过本页。** 桌面端和 Android 无需账号即可录音和转写。生成总结也无需登录，客户端直接请求你配置的 OpenAI 兼容模型或 Agent。
+
+需要在手机和电脑间复用 AI 配置时，可以把这个服务部署在自己的服务器上。它负责注册、登录和加密配置同步，使用 Node.js 24 与 SQLite。客户端上传的 `payload` 包含加密后的接口、模型、API Key 和提示词，服务端按原样存取。录音、转写、备注和总结不参与同步。详见[数据流向](../docs/PRIVACY.md)。
+
+| 要设置的地址 | 桌面端入口 | 示例 |
+| --- | --- | --- |
+| 账号与配置同步 | 设置 → 服务器 | `https://sync.example.com`，无需加 `/api` |
+| 模型或 Agent | 设置 → 智能总结 → 新增接口 | `https://ai.example.com/v1`，客户端追加 `/chat/completions` |
 
 本版不收费，也没有支付、配额、订单、改密码或注销接口。改密码会使旧密文无法解密，所以没有提供这个入口。
 
@@ -14,10 +21,10 @@ AI声记服务端只负责三件事：注册、登录，以及在用户自己的
 
 ```bash
 cd server
-node src/server.js
+HOST=127.0.0.1 node src/server.js
 ```
 
-默认监听 `0.0.0.0:8787`。数据写到当前工作目录的 `data/`。
+上面的命令仅监听本机。省略 `HOST` 时默认监听 `0.0.0.0:8787`。数据写到当前工作目录的 `data/`。
 
 ```bash
 curl -s http://127.0.0.1:8787/health
@@ -50,18 +57,29 @@ curl -s -X POST http://127.0.0.1:8787/api/v1/auth/register \
 
 ## Docker
 
-在 `server/` 目录：
+从仓库根目录运行，Docker 只向本机开放 8787 端口。
 
 ```bash
-docker build -t tingji-server .
-docker run --rm -p 8787:8787 -e JWT_SECRET=换成一段足够长的随机串 -v tingji-data:/data tingji-server
+docker build -t ai-voice-note-sync ./server
+docker run -d --name ai-voice-note-sync -p 127.0.0.1:8787:8787 -v ai-voice-note-data:/data ai-voice-note-sync
+curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8787/health
 ```
 
 镜像是 `node:24-alpine`，工作目录 `/app`，`DATA_DIR=/data`，数据卷是 `/data`。容器以 root 运行，这样挂载的数据卷可以直接写入。卷里有 `tingji.sqlite` 和可能自动生成的 `jwt.secret`。删掉卷会丢掉账号和配置密文。
 
+已有部署升级时，请沿用原来的数据卷名和签名密钥。若原来使用 `tingji-data`，请将上例的 `ai-voice-note-data` 换回 `tingji-data`。生产环境建议通过部署平台的密钥管理设置稳定的 `JWT_SECRET`，并备份数据卷。
+
+## 连接电脑和手机
+
+1. 在运行服务的电脑上检查 `http://127.0.0.1:8787/health`。同一台电脑的桌面客户端可直接使用 `http://127.0.0.1:8787`。
+2. 让手机连接时，在服务器上配置 HTTPS 反向代理，把自己的域名转发到 `http://127.0.0.1:8787`。在手机上检查 `https://sync.example.com/health`，请把示例域名换成实际域名。手机上的 `127.0.0.1` 指向手机自身。
+3. 在两端填入相同的 HTTPS 根地址并保存。在第一台设备注册，保存 AI 接口后上传配置。在另一台设备登录同一账号并检查接口和模型列表。确认前可用测试配置，注意下载配置可能替换本机设置。
+
+如果能登录但没有看到另一台设备的录音，这是预期行为。服务端只同步设置。
+
 ## 测试
 
-在 `server/` 目录：
+在 `server/` 目录运行以下命令。
 
 ```bash
 node --test

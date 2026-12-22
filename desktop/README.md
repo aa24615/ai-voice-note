@@ -1,6 +1,6 @@
 # AI声记桌面端
 
-Windows 和 macOS 使用同一套 Electron 应用。界面是普通 HTML、CSS 和 JavaScript，不使用 React 或 Vue。录音、转写和总结都留在本机；登录只用来同步加密后的接口配置。
+macOS 和 Windows 共用 Electron 客户端。无需登录或搭建服务端即可录音、导入和本机转写。点击「生成总结」才会把转写文字和提示词发给你选择的 OpenAI 兼容接口或 Agent。需要跨设备同步加密配置时，可以[自建服务端](../server/README.md)。 [了解数据流向](../docs/PRIVACY.md)
 
 ## 导入录音
 

@@ -1,18 +1,38 @@
-<p align="center"><img src="desktop/renderer/mark.svg" width="76" alt="AI声记"></p>
+<p align="center"><a href="README.md">English</a>  ·  <a href="README.zh-CN.md">简体中文</a>  ·  <a href="README.zh-Hant.md">繁體中文</a>  ·  <strong>日本語</strong>  ·  <a href="README.es.md">Español</a></p>
 
-# AI声记
+<p align="center">
+  <img src="docs/brand.svg" width="100%" alt="AI声记 · AI Voice Note">
+</p>
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · **日本語** · [Español](README.es.md)
+<h1 align="center">話し合いを、次の行動へ。</h1>
 
-**話し合いを、次の行動へ。**
+<p align="center"><a href="https://github.com/aa24615/ai-voice-note/releases/latest"><strong>ダウンロード</strong></a>  ·  <a href="server/README.md"><strong>同期サーバーの構築</strong></a>  ·  <a href="docs/PRIVACY.md"><strong>プライバシー</strong></a>  ·  <a href="LICENSE"><strong>MIT ライセンス</strong></a></p>
 
-AI声记 は、会議やインタビューを録音して文字に起こせる無料で使えるオープンソースのノートアプリです。音声を聞き直しながら発言内容を修正し、好きな AI モデルで決定事項や担当者、期限をまとめられます。**録音とノートは端末に保存され、アカウント登録は不要です。**
+**AI声记** は macOS、Windows、Android で使えるオープンソースの会議ノートです。発言者ごとに文字を起こし、録音を聞きながら修正できます。必要に応じて、決定事項や担当者、期限を AI で整理できます。
 
-[デスクトップ版](desktop/README.md) · [Android](android/README.md) · [WeChat ミニプログラム](miniprogram/README.md) · [同期サーバー](server/README.md) · [プライバシー](docs/PRIVACY.md) · [MIT ライセンス](LICENSE)
+| 使い方 | データの保存先と送信先 |
+| --- | --- |
+| **サーバー不要** | 登録も API キーも不要です。音声モデルをダウンロードすれば、録音、取り込み、文字起こし、再生、検索を端末内で行えます。 |
+| **同期サーバーを自分で運用** | Docker または Node.js で構築できます。端末間で同期するのは暗号化した接続設定、API キー、プロンプトです。録音や文字起こし、要約は同期サーバーに送りません。 |
+| **AI・エージェントを自由に選択** | 端末内のモデル、社内の AI エージェント、クラウドの接続先やモデルを複数登録できます。要約を実行すると、文字起こしとプロンプトが選択した接続先に直接送られます。 |
+
+> **機密性の高い会議**では、デスクトップ版か Android 版で文字起こしまで行い、要約を省くと、内容を端末内に保てます。要約も端末内で行うには、外部に転送しないローカルの接続先を選んでください。クラウドを選ぶとテキストが送信されます。WeChat ミニプログラムの音声認識は WeChat が処理します。
 
 ![春のブックフェアの打ち合わせ。音声の波形、会場変更の決定、担当者別の作業が表示されている](docs/screenshots/summary.png)
 
 *画面は macOS 版で、架空の会議を例にしています。言語リンクで切り替わるのはこの説明文です。アプリの表示言語は中国語（簡体字）です。*
+
+## 設定の同期サーバーを自分で運用する
+
+端末が 1 台ならこの手順は不要です。パソコンとスマートフォンで AI 設定を共有するには、リポジトリのルートで以下を実行します。ポートはローカルホストにのみ公開し、データは Docker の名前付きボリュームに保存します。
+
+```bash
+docker build -t ai-voice-note-sync ./server
+docker run -d --name ai-voice-note-sync -p 127.0.0.1:8787:8787 -v ai-voice-note-data:/data ai-voice-note-sync
+curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8787/health
+```
+
+動作確認後、同じパソコンの「设置 → 服务器」に `http://127.0.0.1:8787` を入力します。複数の端末で使う場合は HTTPS リバースプロキシを用意し、各端末で同じルート URL（`/api` は不要）を指定して「账号与同步」から登録またはログインします。[Node.js 24 での起動](server/README.md)にも対応しています。同期サーバーはモデルの実行や要約リクエストの中継を行いません。
 
 ## 録音ファイルを取り込む
 
@@ -42,7 +62,11 @@ AI声记 は、会議やインタビューを録音して文字に起こせる�
 
 </details>
 
+## 自分のモデルや AI エージェントで要約する
+
 「设置 → 智能总结」で OpenAI 互換の接続先を追加します。ベース URL と API キーを入力し、使いたいモデルの ID を登録します。接続先ごとに既定のモデルを指定できます。要約用のプロンプトは共通です。
+
+社内エージェントの URL が `https://ai.example.com/v1/chat/completions` なら、`https://ai.example.com/v1` と指定されたモデル ID を入力してください。アプリが `/chat/completions` を追加します。プロンプトの例は「決定事項、担当者、期限を表にしてください。言及がない欄は未確認と記載してください」です。
 
 | 接続先の一覧 | 同じ接続先に複数のモデルを登録 |
 | --- | --- |
@@ -58,7 +82,7 @@ AI声记 は、会議やインタビューを録音して文字に起こせる�
 | [Android](android/README.md) | Vosk または端末内での話者分離と音声認識 | 録音中はアプリを前面に表示してください。1回最長60分です。 |
 | [WeChat ミニプログラム](miniprogram/README.md) | プラグイン経由で WeChat が音声を処理 | 1回最長60秒です。プラグインが使えない場合はテキストを貼り付けられます。 |
 
-端末内で使うモデルは初回にダウンロードします。ログインすると接続先の設定、API キー、プロンプトを暗号化して同期できます。[同期サーバー](server/README.md)に録音や文字起こし、要約は送られません。同じ端末ではアカウントを切り替えてもノートは共通です。[プライバシーの詳細](docs/PRIVACY.md)
+端末内で使うモデルは初回にダウンロードします。デスクトップ版で Whisper を使うには Node.js 24 もインストールしてください。ログインすると接続先の設定、API キー、プロンプトを暗号化して同期できます。[同期サーバー](server/README.md)に録音や文字起こし、要約は送られません。同じ端末ではアカウントを切り替えてもノートは共通です。[プライバシーの詳細](docs/PRIVACY.md)
 
 ## ソースから起動する
 
