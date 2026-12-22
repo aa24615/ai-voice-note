@@ -428,6 +428,12 @@ async function saveServer(restore) {
   fillServer(result);
   flash(restore ? "已恢复官方地址" : "服务器地址已保存");
 }
+$("github-open").onclick = async () => {
+  if (!(await tingji.github("open")).ok) showMessage("无法打开浏览器，请复制 GitHub 地址。");
+};
+$("github-copy").onclick = async () => {
+  flash((await tingji.github("copy")).ok ? "已复制 Git 克隆地址" : "复制失败");
+};
 $("save-server").onclick = () => saveServer(false);
 $("restore-official").onclick = () => saveServer(true);
 init().catch(() => showMessage("无法加载设置"));

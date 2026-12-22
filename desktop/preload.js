@@ -5,6 +5,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("tingji", {
   isMac: process.platform === "darwin",
   openSettings: (section) => ipcRenderer.send("settings:open", section),
+  github: (action) => ipcRenderer.invoke("about:github", action),
   onSection: (callback) => {
     ipcRenderer.on("settings:section", (_event, section) => callback(section));
   },

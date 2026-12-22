@@ -234,6 +234,9 @@ nav button { margin-bottom: 4px; }
 #about { text-align: center; max-width: 420px; margin: 10vh auto; }
 #about h1 { margin: 12px 0 6px; }
 #about .slogan { color: var(--accent); font-size: 15px; margin-bottom: 6px; }
+.repo-actions { display: inline-flex; align-items: center; color: var(--accent); background: #eef7f2; border-radius: 10px; margin-bottom: 18px; }
+#github-copy { padding: 8px; }
+#github-copy svg { width: 15px; height: 15px; }
 .warning { color: var(--danger); }
 #sync-status { color: var(--accent); font-size: 13px; }
 @media (max-height: 650px) {

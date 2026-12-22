@@ -38,12 +38,19 @@ Page({
     passwordVisible: false,
     passwordDraft: "",
     about: copy.ABOUT,
+    githubUrl: "https://github.com/aa24615/ai-voice-note.git",
     conflictTitle: copy.CONFLICT_TITLE,
     conflictBody: copy.CONFLICT_BODY,
     chooseCloud: copy.CHOOSE_CLOUD,
     chooseLocal: copy.CHOOSE_LOCAL,
     passwordTitle: copy.NEED_PASSWORD,
     passwordHint: copy.PASSWORD_HINT,
+  },
+  copyGithub() {
+    wx.setClipboardData({
+      data: this.data.githubUrl,
+      fail: () => showInfo("复制失败，请长按地址复制"),
+    });
   },
   onShow() {
     if (this.authOpen) {

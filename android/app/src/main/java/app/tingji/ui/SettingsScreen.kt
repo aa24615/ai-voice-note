@@ -2,6 +2,9 @@
 
 package app.tingji.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +28,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -333,12 +338,29 @@ fun SettingsScreen(
                 PrimaryButton("保存设置", enabled = !busy && profileError == null) { viewModel.saveAll() }
             }
             SectionCard("关于" + stringResource(R.string.app_name)) {
+                val context = LocalContext.current
+                val uriHandler = LocalUriHandler.current
+                val repositoryUrl = "https://github.com/aa24615/ai-voice-note"
                 Text(stringResource(R.string.app_slogan), color = Accent, modifier = Modifier.padding(top = 12.dp))
                 Text(
                     "版本 ${BuildConfig.VERSION_NAME}",
                     color = Ink,
                     modifier = Modifier.padding(top = 12.dp),
                 )
+                QuietButton("GitHub · aa24615/ai-voice-note ↗") {
+                    try {
+                        uriHandler.openUri(repositoryUrl)
+                    } catch (_: IllegalArgumentException) {
+                        Toast.makeText(context, "无法打开浏览器，请复制 GitHub 地址", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                TextButton(onClick = {
+                    val clipboard = context.getSystemService(ClipboardManager::class.java)
+                    clipboard?.setPrimaryClip(ClipData.newPlainText("GitHub", "$repositoryUrl.git"))
+                    if (clipboard == null || android.os.Build.VERSION.SDK_INT < 33) {
+                        Toast.makeText(context, if (clipboard == null) "复制失败" else "已复制 Git 克隆地址", Toast.LENGTH_SHORT).show()
+                    }
+                }) { Text("复制 Git 克隆地址") }
                 Text(
                     "录音和笔记只在本机。总结发往你填写的接口。配置同步是加密的。",
                     color = Muted,

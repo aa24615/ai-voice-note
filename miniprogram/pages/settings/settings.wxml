@@ -73,7 +73,11 @@
     </view>
   </view>
 
-  <view class="about">{{about}}</view>
+  <view class="about">
+    <view>{{about}}</view>
+    <text user-select class="github-url">{{githubUrl}}</text>
+    <button class="btn btn-ghost" bindtap="copyGithub">复制 GitHub 仓库地址</button>
+  </view>
 
   <view class="mask" wx:if="{{conflictVisible}}">
     <view class="dialog">

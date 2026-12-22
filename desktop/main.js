@@ -2,7 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { app, BrowserWindow, Menu, ipcMain, session, shell } = require("electron");
+const { app, BrowserWindow, Menu, clipboard, ipcMain, session, shell } = require("electron");
 const { createDesktopApp } = require("./lib/service");
 
 app.setName("AI声记");
@@ -154,6 +154,13 @@ function createWindow() {
 
 function registerIpc() {
   ipcMain.on("settings:open", (_event, section) => openSettings(section));
+  ipcMain.handle("about:github", (_event, action) => invoke(async () => {
+    const url = "https://github.com/aa24615/ai-voice-note";
+    if (action === "open") await shell.openExternal(url);
+    else if (action === "copy") clipboard.writeText(url + ".git");
+    else return { ok: false };
+    return { ok: true };
+  }));
   ipcMain.handle("settings:stt", (_event, model) => invoke(() => getDesktop().saveSttModel(model)));
   ipcMain.handle("dialogue:status", () => invoke(() => getDesktop().dialogueStatus()));
   ipcMain.handle("dialogue:activate", (_event, choice) => invoke(() => getDesktop().activateDialogue(choice)));
