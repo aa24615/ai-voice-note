@@ -1,4 +1,4 @@
-# 三个客户端各自的打包按钮。事件流水线在 .cnb.yml。
+# Android 和桌面端各自的打包按钮。事件流水线在 .cnb.yml。
 # 只在 main 上发版，避免从滞后的分支打出安装包。
 branch:
   - reg: "^main$"
@@ -53,28 +53,3 @@ branch:
             type: input
             required: false
             description: 留空则安装包使用仓库里的地址。填写后只写入这一次的桌面安装包，不提交进仓库。例如 https://api.example.com
-      - name: 打包小程序
-        description: 递增小程序版本，打包源码压缩包并发布 Release。用微信开发者工具导入该压缩包
-        event: web_trigger_release_miniprogram
-        groupName: 构建发版
-        inputs:
-          release_type:
-            name: 更新类型
-            type: radio
-            required: true
-            default: patch
-            options:
-              - name: 版本升级（1.0.0 → 2.0.0）
-                value: major
-                description: 不兼容旧版本或整体大版本升级
-              - name: 特性更新（1.0.0 → 1.1.0）
-                value: minor
-                description: 新增兼容功能或较大功能迭代
-              - name: 修复补丁（1.0.0 → 1.0.1）
-                value: patch
-                description: 缺陷修复和小范围优化
-          official_server:
-            name: 官方服务器地址
-            type: input
-            required: false
-            description: 留空则安装包使用仓库里的地址。填写后只写入这一次的小程序包，不提交进仓库。例如 https://api.example.com

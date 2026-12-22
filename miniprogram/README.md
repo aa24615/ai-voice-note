@@ -1,6 +1,8 @@
-# AI声记微信小程序
+# AI声记微信小程序（开发中）
 
-免登录即可使用。现场录音使用微信同声传译插件时，语音由微信识别服务处理。点击「生成总结」时，转写文字和提示词发给你选择的 OpenAI 兼容接口。[自建同步服务](../server/README.md)只管理账号和加密配置。需要在本机处理语音时，请使用桌面端或 Android。 [了解数据流向](../docs/PRIVACY.md)
+> 当前仅供开发和测试，暂不提供小程序安装包或发布入口。正式版请前往 [Releases](https://github.com/aa24615/ai-voice-note/releases/latest) 下载 macOS、Windows 或 Android 客户端。
+
+现场录音使用微信同声传译插件时，语音由微信识别服务处理。点击「生成总结」时，转写文字和提示词发给你选择的 OpenAI 兼容接口。[自建同步服务](../server/README.md)只管理账号和加密配置。需要在本机处理语音时，请使用桌面端或 Android。 [了解数据流向](../docs/PRIVACY.md)
 
 用微信开发者工具打开的是本目录 `miniprogram/`，不是仓库根目录。这里没有 `app.json` 以外的构建步骤，也不使用 uni-app、Taro、npm 或云开发。
 
@@ -79,10 +81,6 @@
 
 - `config/official.js`：保留 `TINGJI_OFFICIAL_SERVER_URL` 和其中的地址。更换官方地址时，在仓库根目录运行 `node scripts/set-official-server.mjs`。
 - `utils/sync-crypto.js`、`utils/sync-payload.js`、`utils/summary.js`、`utils/format.js`：必须与 `shared/` 逐字节相同。丢失时只运行 `node scripts/copy-shared.js` 恢复。
-
-## 打包
-
-仓库 `main` 页面的「打包小程序」会递增 `utils/copy.js` 里的版本，跑测试，并打出 `AI声记-miniprogram-v{版本}.zip`。压缩包不含 `test/`。用微信开发者工具导入解压后的目录。这条流水线不改 Android 和桌面端的版本，也不会把代码上传到微信公众平台。
 
 ## 测试
 

@@ -16,7 +16,7 @@
 | **自架同步服務** | 使用 Docker 或 Node.js 部署。跨裝置同步加密後的 API 設定、金鑰與提示詞。同步伺服器不接收錄音、逐字稿或摘要。 |
 | **自選 AI 或 Agent** | 可連接本機模型、內網 Agent 或雲端服務，支援多組 API 和模型。產生摘要時，應用程式會將逐字稿和提示詞直接傳給選定的服務。 |
 
-> **機密會議**建議在桌面版或 Android 使用裝置端轉錄，略過摘要，讓內容留在裝置上。需要摘要時，請選擇不會對外轉送請求的本機服務。雲端服務會收到文字，微信小程式的語音辨識由微信處理。
+> **機密會議**建議在桌面版或 Android 使用裝置端轉錄，略過摘要，讓內容留在裝置上。需要摘要時，請選擇不會對外轉送請求的本機服務。雲端服務會收到文字。
 
 ![桌面版顯示春季書展籌備會的錄音波形、場地變更與兩項待辦事項](docs/screenshots/summary.png)
 
@@ -38,7 +38,7 @@ curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8787/health
 
 桌面版可按右上角的「导入录音」，或直接把檔案拖進視窗。Mac 可按 **⌘O**，Windows 可按 **Ctrl+O**。Android 請點選「开始录音」旁的「导入录音」。應用程式會在裝置上儲存副本，以檔名建立筆記並自動轉錄。刪除筆記不會刪除原始檔案。
 
-每次匯入一筆，最長 **60 分鐘**。桌面版支援 MP3、WAV、M4A、AAC、FLAC、OGG、Opus 和 WebM，最大 256 MiB，實際解碼能力依裝置而異。微信小程式可從聊天中選擇不超過 50 MiB 的 MP3、M4A、AAC 或 WAV 檔案，重聽並手動輸入或貼上逐字稿後即可產生摘要。
+每次匯入一筆，最長 **60 分鐘**。桌面版支援 MP3、WAV、M4A、AAC、FLAC、OGG、Opus 和 WebM，最大 256 MiB，實際解碼能力依裝置而異。
 
 ## 從錄音確認會議決議
 
@@ -80,7 +80,8 @@ curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8787/health
 | --- | --- | --- |
 | [macOS / Windows](desktop/README.md) | Whisper 或裝置端多人對話模型 | ⌘R / Ctrl+R 開始或停止錄音，⌘F / Ctrl+F 搜尋。 |
 | [Android](android/README.md) | Vosk 或裝置端多人對話模型 | 錄音時請保持應用程式在前景，單筆最長 60 分鐘。 |
-| [微信小程式](miniprogram/README.md) | 透過微信同聲傳譯外掛，由微信服務處理語音 | 單筆最長 60 秒。外掛無法使用時可貼上逐字稿。 |
+
+**微信小程式 · 開發中**
 
 首次使用裝置端轉錄需連網下載模型。桌面版使用 Whisper 轉錄還需在系統上安裝 Node.js 24。登入後可同步加密的 API 設定、金鑰與提示詞。[同步伺服器](server/README.md)不接收錄音、逐字稿或摘要。同一裝置上的帳號共用本機筆記，詳見[隱私權說明](docs/PRIVACY.md)。
 
@@ -101,7 +102,7 @@ npm start
 
 [產品說明](docs/SPEC.md) · [開發規範](docs/DEVELOPMENT.md) · [用戶端行為](docs/CLIENT.md) · [API](docs/API.md) · [加密協定](docs/CRYPTO.md) · [建置與發佈](docs/PACKAGING.md)
 
-macOS 和 Windows 共用 Electron 程式碼。Android 使用 Kotlin 和 Jetpack Compose，微信小程式採用原生開發，選用的同步伺服器使用 Node.js。
+macOS 和 Windows 共用 Electron 程式碼。Android 使用 Kotlin 和 Jetpack Compose。選用的同步伺服器使用 Node.js。
 
 在儲存庫根目錄執行契約和版本測試。
 
@@ -116,6 +117,6 @@ sh scripts/test-next-version.sh
 node scripts/set-official-server.mjs https://api.your-domain.example
 ```
 
-每次推送至 `main`，[AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) 會為 macOS ARM64、Windows x64 與 Android 遞增一次共用版本號。三端建置成功後，DMG、EXE 和已簽署的 APK 將發佈至[同一個 GitHub Release](https://github.com/aa24615/ai-voice-note/releases)。首次推送前請設定 Android 簽署密鑰。微信小程式仍採手動發佈。
+每次推送至 `main`，[AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) 會為 macOS ARM64、Windows x64 與 Android 遞增一次共用版本號。三端建置成功後，DMG、EXE 和已簽署的 APK 將發佈至[同一個 GitHub Release](https://github.com/aa24615/ai-voice-note/releases)。首次推送前請設定 Android 簽署密鑰。
 
 專案採用 [MIT 授權條款](LICENSE)。散布軟體或其重要部分時，請保留著作權及授權聲明。[第三方元件、語音模型與線上服務](docs/OPEN_SOURCE.md)各有其使用條款。歡迎參閱[貢獻指南](CONTRIBUTING.md)。

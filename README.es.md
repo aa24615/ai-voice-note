@@ -16,7 +16,7 @@
 | **Servidor propio** | Usa Docker o Node.js para sincronizar entre dispositivos la configuración, las claves de API y las instrucciones cifradas. El servidor de sincronización no recibe grabaciones, transcripciones ni resúmenes. |
 | **Tu IA o agente** | Conecta modelos locales, agentes internos o servicios en la nube. Puedes elegir entre varias conexiones y modelos. Al solicitar un resumen, la aplicación envía la transcripción y las instrucciones directamente al servicio elegido. |
 
-> **Para reuniones confidenciales**, transcribe en el ordenador o en Android y omite el resumen para que el contenido se quede en el dispositivo. Si necesitas un resumen local, elige un servicio en el mismo dispositivo que no reenvíe solicitudes. Los servicios en la nube reciben el texto. En el miniprograma, WeChat procesa la voz.
+> **Para reuniones confidenciales**, transcribe en el ordenador o en Android y omite el resumen para que el contenido se quede en el dispositivo. Si necesitas un resumen local, elige un servicio en el mismo dispositivo que no reenvíe solicitudes. Los servicios en la nube reciben el texto.
 
 ![Grabación de una reunión sobre una feria del libro, con la forma de onda, el cambio de sede y dos tareas](docs/screenshots/summary.png)
 
@@ -38,7 +38,7 @@ Tras comprobar el servicio, introduce `http://127.0.0.1:8787` en **设置 → �
 
 En el escritorio, pulsa **导入录音** o arrastra un archivo a la ventana. También puedes usar **⌘O** en macOS o **Ctrl+O** en Windows. En Android, toca **导入录音** junto al botón de grabación. La aplicación guarda una copia local, crea una nota con el nombre del archivo y comienza a transcribir. El archivo original se conserva aunque borres la nota.
 
-Importa un archivo a la vez, de hasta **60 minutos**. La versión de escritorio admite MP3, WAV, M4A, AAC, FLAC, OGG, Opus y WebM de hasta 256 MiB. Los códecs disponibles dependen del dispositivo. En WeChat, selecciona un archivo MP3, M4A, AAC o WAV de hasta 50 MiB desde un chat. Escúchalo y escribe o pega la transcripción para generar el resumen.
+Importa un archivo a la vez, de hasta **60 minutos**. La versión de escritorio admite MP3, WAV, M4A, AAC, FLAC, OGG, Opus y WebM de hasta 256 MiB. Los códecs disponibles dependen del dispositivo.
 
 ## Comprueba una decisión en el audio
 
@@ -80,7 +80,8 @@ En **Este resumen** (本次总结) puedes cambiar de conexión o modelo sin modi
 | --- | --- | --- |
 | [macOS / Windows](desktop/README.md) | Whisper o reconocimiento local con separación de hablantes | ⌘R / Ctrl+R inicia o detiene la grabación. ⌘F / Ctrl+F abre la búsqueda. |
 | [Android](android/README.md) | Vosk o reconocimiento local con separación de hablantes | Mantén la aplicación en primer plano. Hasta 60 minutos por grabación. |
-| [Miniprograma de WeChat](miniprogram/README.md) | WeChat procesa la voz mediante su complemento | Hasta 60 segundos por grabación. Si el complemento no está disponible, puedes pegar el texto. |
+
+**Miniprograma de WeChat · En desarrollo**
 
 Los modelos locales se descargan la primera vez que los usas. Para transcribir con Whisper en el ordenador, instala también Node.js 24. Si inicias sesión, se sincronizan las conexiones, las claves de API y las instrucciones, cifradas en tu dispositivo. El [servidor de sincronización](server/README.md) no recibe grabaciones, transcripciones ni resúmenes. Las cuentas de un mismo dispositivo comparten las notas locales. Consulta la [guía de privacidad](docs/PRIVACY.md).
 
@@ -101,7 +102,7 @@ Concede acceso al micrófono, pulsa **开始录音**, di unas palabras y detén 
 
 [Producto](docs/SPEC.md) · [Desarrollo](docs/DEVELOPMENT.md) · [Clientes](docs/CLIENT.md) · [API](docs/API.md) · [Cifrado](docs/CRYPTO.md) · [Compilación y publicación](docs/PACKAGING.md)
 
-Las versiones de macOS y Windows comparten el código de Electron. Android usa Kotlin y Jetpack Compose. El miniprograma de WeChat es nativo y el servidor de sincronización opcional usa Node.js.
+Las versiones de macOS y Windows comparten el código de Electron. Android usa Kotlin y Jetpack Compose. El servidor de sincronización opcional usa Node.js.
 
 Ejecuta las pruebas de compatibilidad y de versiones desde la raíz del repositorio.
 
@@ -116,6 +117,6 @@ Para incluir el servidor de sincronización en la compilación, sustituye el dom
 node scripts/set-official-server.mjs https://api.your-domain.example
 ```
 
-Con cada envío a `main`, [AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) incrementa una sola versión para macOS ARM64, Windows x64 y Android. Cuando las tres compilaciones terminan correctamente, el DMG, el EXE y el APK firmado se publican en [una misma versión de GitHub](https://github.com/aa24615/ai-voice-note/releases). Configura los secretos de firma de Android antes del primer envío. El miniprograma de WeChat se publica manualmente.
+Con cada envío a `main`, [AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) incrementa una sola versión para macOS ARM64, Windows x64 y Android. Cuando las tres compilaciones terminan correctamente, el DMG, el EXE y el APK firmado se publican en [una misma versión de GitHub](https://github.com/aa24615/ai-voice-note/releases). Configura los secretos de firma de Android antes del primer envío.
 
 El proyecto se distribuye con la [licencia MIT](LICENSE). Conserva los avisos de derechos de autor y de licencia al distribuir el programa o partes sustanciales del mismo. Los [componentes de terceros, modelos y servicios](docs/OPEN_SOURCE.md) tienen sus propias condiciones. Consulta la [guía de contribución](CONTRIBUTING.md).

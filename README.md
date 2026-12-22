@@ -16,7 +16,7 @@
 | **Self-hosted sync** | Run the optional server with Docker or Node.js. Devices sync encrypted settings, including API keys and prompts. The sync server receives no recordings, transcripts or summaries. |
 | **Your AI or agent** | Connect a local model, an internal agent or a cloud provider. Choose from multiple endpoints and models. When you request a summary, the app sends the transcript and prompt directly to the selected endpoint. |
 
-> **For sensitive meetings**, transcribe on desktop or Android and skip summaries to keep the content on your device. For local summaries, use an on-device endpoint that never forwards requests. Cloud providers receive text, and the WeChat Mini Program uses WeChat for speech recognition.
+> **For sensitive meetings**, transcribe on desktop or Android and skip summaries to keep the content on your device. For local summaries, use an on-device endpoint that never forwards requests. Cloud providers receive text.
 
 ![Desktop view of a book fair meeting, with the waveform, venue change and two action items](docs/screenshots/summary.png)
 
@@ -38,7 +38,7 @@ After the health check, enter `http://127.0.0.1:8787` in **Settings → Server**
 
 Choose **Import recording** (导入录音) or drop a file onto the desktop window. Use **⌘O** on macOS or **Ctrl+O** on Windows. On Android, tap **导入录音** next to the record button. The app creates a local copy, names the note after the file and starts transcription. The original stays intact, even if you delete the note.
 
-Import one recording at a time, up to **60 minutes**. Desktop accepts MP3, WAV, M4A, AAC, FLAC, OGG, Opus and WebM up to 256 MiB. Codec support varies by device. In WeChat, select an MP3, M4A, AAC or WAV file up to 50 MiB from a chat. Play it back and paste or type the transcript before generating a summary.
+Import one recording at a time, up to **60 minutes**. Desktop accepts MP3, WAV, M4A, AAC, FLAC, OGG, Opus and WebM up to 256 MiB. Codec support varies by device.
 
 ## Check a decision against the recording
 
@@ -80,7 +80,8 @@ The **This summary** (本次总结) selector overrides the default for one recor
 | --- | --- | --- |
 | [macOS / Windows](desktop/README.md) | Whisper or local speaker diarization and transcription | ⌘R / Ctrl+R starts or stops recording. ⌘F / Ctrl+F opens search. |
 | [Android](android/README.md) | Vosk or local speaker diarization and transcription | Keep the app in the foreground. Each recording can last up to 60 minutes. |
-| [WeChat Mini Program](miniprogram/README.md) | WeChat processes speech through its recognition plugin | Up to 60 seconds per recording. Paste a transcript if the plugin is unavailable. |
+
+**WeChat Mini Program · In development**
 
 Download the speech model before the first transcription. Standard Whisper transcription on desktop also requires Node.js 24 on your system. Signing in is optional and syncs encrypted endpoint settings, API keys and the prompt. The [sync server](server/README.md) receives no recordings, transcripts or summaries. Accounts on the same device share the local notebook. See [privacy details](docs/PRIVACY.md).
 
@@ -101,7 +102,7 @@ Allow microphone access, click **开始录音** to record a short sample, then s
 
 [Product scope](docs/SPEC.md) · [Development](docs/DEVELOPMENT.md) · [Client behavior](docs/CLIENT.md) · [API](docs/API.md) · [Encryption](docs/CRYPTO.md) · [Build and release](docs/PACKAGING.md)
 
-The macOS and Windows apps share an Electron codebase. Android uses Kotlin and Jetpack Compose. The WeChat Mini Program is native, and the optional sync server runs on Node.js.
+The macOS and Windows apps share an Electron codebase. Android uses Kotlin and Jetpack Compose. The optional sync server runs on Node.js.
 
 Run the contract and version checks from the repository root.
 
@@ -116,6 +117,6 @@ To bundle your sync server URL, replace the example domain below with your own.
 node scripts/set-official-server.mjs https://api.your-domain.example
 ```
 
-Each push to `main` runs [AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) once. macOS ARM64, Windows x64 and Android share a version number and appear in [one GitHub Release](https://github.com/aa24615/ai-voice-note/releases) after all three builds succeed. Configure the Android signing secrets before pushing. The WeChat Mini Program remains a manual release.
+Each push to `main` runs [AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) once. macOS ARM64, Windows x64 and Android share a version number and appear in [one GitHub Release](https://github.com/aa24615/ai-voice-note/releases) after all three builds succeed. Configure the Android signing secrets before pushing.
 
 The [MIT license](LICENSE) allows commercial use, modification and redistribution. Retain the copyright and license notices when distributing the software or substantial portions of it. [Third-party components, speech models and services](docs/OPEN_SOURCE.md) have their own terms. See [how to contribute](CONTRIBUTING.md).

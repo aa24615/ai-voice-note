@@ -22,7 +22,7 @@ node scripts/set-official-server.mjs https://api.your-domain.example
 - Android 模拟器访问电脑：`http://10.0.2.2:8787`
 - 真机访问同一局域网里的电脑：`http://电脑局域网IP:8787`
 
-微信真机不能使用 `127.0.0.1` 访问开发电脑。正式版小程序还要把域名配进微信公众平台的 request 合法域名，并使用 HTTPS。
+微信真机不能使用 `127.0.0.1` 访问开发电脑。未来发布小程序前还要把域名配进微信公众平台的 request 合法域名，并使用 HTTPS。
 
 服务端本身不内置这个地址。谁部署 `server/`，谁就拥有那台服务器。
 
@@ -32,7 +32,7 @@ node scripts/set-official-server.mjs https://api.your-domain.example
 
 - [ ] **保护签名材料。** 在受控位置备份原签名密钥和密码。保留 [忽略规则](../.gitignore) 中的签名文件保护，改由受保护的发布任务从密钥存储中注入所需文件。验证正常签名和旧版覆盖升级，避免直接更换应用签名密钥。参阅 [Android 应用签名指南](https://developer.android.com/studio/publish/app-signing?hl=zh-cn)。
 - [ ] **核对公开范围。** 可从审查过的干净源码快照创建独立公开仓库。若保留历史，需检查拟公开的分支、标签及其全部历史，并核查源码归档、构建日志和附件。若凭据曾泄露，应按凭据类型处理，不能只依赖[清理 Git 历史](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)。
-- [ ] **检查源码和安装包。** 解包确认每份交付物附有项目 [LICENSE](../LICENSE) 和适用的第三方声明。桌面端与小程序从子目录打包，根目录的许可证不会自动随包复制。Android 构建会过滤部分 `META-INF/LICENSE` 和 `NOTICE` 文件，需另行核对。详见[开源与使用说明](OPEN_SOURCE.md)。
+- [ ] **检查源码和安装包。** 解包确认每份交付物附有项目 [LICENSE](../LICENSE) 和适用的第三方声明。桌面端从子目录打包，根目录的许可证不会自动随包复制。Android 构建会过滤部分 `META-INF/LICENSE` 和 `NOTICE` 文件，需另行核对。详见[开源与使用说明](OPEN_SOURCE.md)。
 - [ ] **检查演示数据。** 确认没有真实录音、转写、账号配置、API Key、数据库或内部地址。发布说明应写清用户需要自行配置的外部服务。
 
 ## GitHub Actions 发版
@@ -79,7 +79,7 @@ base64 < "$signing_dir/keystore.properties" | tr -d '\r\n' | gh secret set ANDRO
 
 同一次推送包含多个提交也只发布一次。连续推送排队构建。标签指向以本次推送为父提交的版本快照，包含统一后的版本文件和更新说明。流水线只推送标签，避免回写 `main` 干扰后续提交。查找已发布版本请查看对应标签。
 
-微信小程序保留手动发布。在同一工作流选择 **Run workflow**，分支选 `main`，`client` 选 `miniprogram`，生成独立的 `miniprogram-v*` 和源码 ZIP。它不占用三端版本号。
+**微信小程序 · 开发中**。GitHub 和 CNB 保留源码测试，暂停打包和发布。
 
 ### 失败重试
 
@@ -91,15 +91,14 @@ base64 < "$signing_dir/keystore.properties" | tr -d '\r\n' | gh secret set ANDRO
 
 ## CNB 发版
 
-三个客户端在 `main` 分支页面分开打包。按钮在 `.cnb/web_trigger.yml`，流水线在 `.cnb.yml`。每条流水线只递增自己的版本，打自己的标签，并上传自己的 Release。Android 的签名和产物命名与 StuCRM 相同。
+Android 和桌面端在 `main` 分支页面分开打包。按钮在 `.cnb/web_trigger.yml`，流水线在 `.cnb.yml`。每条流水线只递增自己的版本，打自己的标签，并上传自己的 Release。Android 的签名和产物命名与 StuCRM 相同。
 
 | 按钮 | 版本文件 | 标签 | 产物 |
 | --- | --- | --- | --- |
 | 打包 Android | `android/version.properties` | `android-v*` | `AI声记-v{版本}-{versionCode}.apk` |
 | 打包桌面端 | `desktop/package.json` 和 `desktop/lib/constants.js` | `desktop-v*` | `AI声记-desktop-{版本}-win-x64.exe` |
-| 打包小程序 | `miniprogram/utils/copy.js` | `miniprogram-v*` | `AI声记-miniprogram-v{版本}.zip` |
 
-已有该端标签时，仓库里的版本必须等于最新标签，然后按按钮上的更新类型递增。Android 还会把 `VERSION_CODE` 加 1。一条流水线不会改另外两端的版本。
+已有该端标签时，仓库里的版本必须等于最新标签，然后按按钮上的更新类型递增。Android 还会把 `VERSION_CODE` 加 1。一条流水线不会改其他客户端的版本。
 
 发版页可以填写官方服务器地址。填写后只写进这一次的这个客户端，不提交进仓库，因此仓库里的占位地址仍是 `https://api.example.com`。
 
@@ -112,5 +111,3 @@ sh scripts/build-android-release.sh
 产物在 `android/app/build/outputs/distribution/`。不要把这次本地改动的版本文件提交上去；远程版本只由对应的发版流水线提交。
 
 桌面端流水线在 CNB 的 Linux 构建机上打 Windows 安装包。`onnxruntime-node` 的安装包里已经带有 Windows 二进制，转写子进程在用户电脑上的 Node.js 里加载它。macOS 的 dmg 只能在 Mac 上执行 `npm run dist:mac`，因为 electron-builder 不在 Linux 上打 macOS 安装包。
-
-小程序压缩包排除了 `test/` 和 Markdown。用微信开发者工具导入解压后的目录。正式发布到微信还要换成真实 AppID，并配置 HTTPS 合法域名。

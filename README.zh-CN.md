@@ -16,7 +16,7 @@
 | **自建同步服务** | 用 Docker 或 Node.js 部署到自己的服务器。跨设备同步加密后的接口配置、密钥和提示词，录音、转写和总结不上传到同步服务。 |
 | **自选 AI / Agent** | 可接入本机模型、内网 Agent 或云端服务，支持多个接口和模型。点击「生成总结」时，客户端把转写文字和提示词直接发给所选接口。 |
 
-> **敏感会议怎么用？** 在桌面端或 Android 用本地模型转写，跳过总结，会议内容就留在本机。需要总结时，选用不会对外转发的本机接口。云端接口会收到文字，微信小程序的语音识别由微信处理。
+> **敏感会议怎么用？** 在桌面端或 Android 用本地模型转写，跳过总结，会议内容就留在本机。需要总结时，选用不会对外转发的本机接口。云端接口会收到文字。
 
 ![AI声记桌面端显示春季书展筹备会的录音波形、场地调整决定和两项待办](docs/screenshots/summary.png)
 
@@ -38,7 +38,7 @@ curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8787/health
 
 桌面端点右上角「导入录音」，或直接把文件拖进窗口。Mac 可按 **⌘O**，Windows 可按 **Ctrl+O**。Android 在「开始录音」旁点「导入录音」。应用会在本机保存副本，用文件名创建笔记并自动转写。删除笔记不会删除原文件。
 
-每次导入一条，最长 **60 分钟**。桌面端支持 MP3、WAV、M4A、AAC、FLAC、OGG、Opus 和 WebM，最大 256 MiB，实际解码能力取决于设备。微信小程序可从聊天中选择不超过 50 MiB 的 MP3、M4A、AAC 或 WAV 文件，回听并手动输入或粘贴转写后即可生成总结。
+每次导入一条，最长 **60 分钟**。桌面端支持 MP3、WAV、M4A、AAC、FLAC、OGG、Opus 和 WebM，最大 256 MiB，实际解码能力取决于设备。
 
 ## 从一段讨论找到下一步
 
@@ -80,7 +80,8 @@ curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8787/health
 | --- | --- | --- |
 | [macOS / Windows](desktop/README.md) | Whisper 或本地多人对话模型 | ⌘R / Ctrl+R 开始或停止录音，⌘F / Ctrl+F 搜索。 |
 | [Android](android/README.md) | Vosk 或本地多人对话模型 | 录音时保持应用在前台，单条最长 60 分钟。 |
-| [微信小程序](miniprogram/README.md) | 微信同声传译插件，由微信服务处理语音 | 单条最长 60 秒。插件不可用时可粘贴文字。 |
+
+**微信小程序 · 开发中**
 
 首次使用本地转写需要联网下载模型。桌面端使用 Whisper 普通转写还需在系统中安装 Node.js 24。登录仅用于跨设备同步接口、密钥和提示词。客户端先加密配置，[账号服务器](server/README.md)不接收录音、转写或总结。同一设备上的笔记不按账号隔离。详见[隐私说明](docs/PRIVACY.md)。
 
@@ -101,7 +102,7 @@ npm start
 
 [产品说明](docs/SPEC.md) · [开发规范](docs/DEVELOPMENT.md) · [客户端行为](docs/CLIENT.md) · [服务端 API](docs/API.md) · [加密协议](docs/CRYPTO.md) · [打包指南](docs/PACKAGING.md)
 
-macOS 和 Windows 共用 Electron 客户端。Android 使用 Kotlin 和 Jetpack Compose，微信小程序采用原生开发，可选的同步服务使用 Node.js。
+macOS 和 Windows 共用 Electron 客户端。Android 使用 Kotlin 和 Jetpack Compose。可选的同步服务使用 Node.js。
 
 在仓库根目录运行契约与版本测试。
 
@@ -110,13 +111,13 @@ node --test shared/contract.test.js scripts/official-files.test.js scripts/apply
 sh scripts/test-next-version.sh
 ```
 
-打包前，可将三个客户端的默认同步地址替换为自己的服务地址。
+打包前，可将客户端的默认同步地址替换为自己的服务地址。
 
 ```bash
 node scripts/set-official-server.mjs https://api.your-domain.example
 ```
 
-每次推送到 `main`，[AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) 自动递增一次版本号，并行打包 macOS ARM64、Windows x64 和 Android。三端全部成功后，DMG、EXE 和签名 APK 一起上传到[同一个 GitHub Release](https://github.com/aa24615/ai-voice-note/releases)。首次推送前请按[打包指南](docs/PACKAGING.md#android-签名)配置 Android 签名。小程序保留手动发版。
+每次推送到 `main`，[AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) 自动递增一次版本号，并行打包 macOS ARM64、Windows x64 和 Android。三端全部成功后，DMG、EXE 和签名 APK 一起上传到[同一个 GitHub Release](https://github.com/aa24615/ai-voice-note/releases)。首次推送前请按[打包指南](docs/PACKAGING.md#android-签名)配置 Android 签名。
 
 ## 开源与贡献
 

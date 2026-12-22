@@ -16,7 +16,7 @@
 | **同期サーバーを自分で運用** | Docker または Node.js で構築できます。端末間で同期するのは暗号化した接続設定、API キー、プロンプトです。録音や文字起こし、要約は同期サーバーに送りません。 |
 | **AI・エージェントを自由に選択** | 端末内のモデル、社内の AI エージェント、クラウドの接続先やモデルを複数登録できます。要約を実行すると、文字起こしとプロンプトが選択した接続先に直接送られます。 |
 
-> **機密性の高い会議**では、デスクトップ版か Android 版で文字起こしまで行い、要約を省くと、内容を端末内に保てます。要約も端末内で行うには、外部に転送しないローカルの接続先を選んでください。クラウドを選ぶとテキストが送信されます。WeChat ミニプログラムの音声認識は WeChat が処理します。
+> **機密性の高い会議**では、デスクトップ版か Android 版で文字起こしまで行い、要約を省くと、内容を端末内に保てます。要約も端末内で行うには、外部に転送しないローカルの接続先を選んでください。クラウドを選ぶとテキストが送信されます。
 
 ![春のブックフェアの打ち合わせ。音声の波形、会場変更の決定、担当者別の作業が表示されている](docs/screenshots/summary.png)
 
@@ -38,7 +38,7 @@ curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8787/health
 
 デスクトップ版では右上の「导入录音」をクリックするか、ファイルをウィンドウにドロップします。Mac では **⌘O**、Windows では **Ctrl+O** も使えます。Android では録音ボタンの横の「导入录音」をタップします。端末にコピーが保存され、ファイル名をタイトルにしたノートが作成されて文字起こしが始まります。ノートを削除しても元のファイルは残ります。
 
-1 回に 1 件、最長 **60 分** です。デスクトップ版は 256 MiB までの MP3、WAV、M4A、AAC、FLAC、OGG、Opus、WebM に対応します。再生できる形式は端末によって異なります。WeChat ミニプログラムではチャットから 50 MiB までの MP3、M4A、AAC、WAV を選べます。要約するには音声を聞いて文字を入力するか、文字起こしを貼り付けてください。
+1 回に 1 件、最長 **60 分** です。デスクトップ版は 256 MiB までの MP3、WAV、M4A、AAC、FLAC、OGG、Opus、WebM に対応します。再生できる形式は端末によって異なります。
 
 ## 録音に戻って決定事項を確かめる
 
@@ -80,7 +80,8 @@ curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8787/health
 | --- | --- | --- |
 | [macOS / Windows](desktop/README.md) | Whisper または端末内での話者分離と音声認識 | ⌘R / Ctrl+R で録音開始・停止、⌘F / Ctrl+F で検索。 |
 | [Android](android/README.md) | Vosk または端末内での話者分離と音声認識 | 録音中はアプリを前面に表示してください。1回最長60分です。 |
-| [WeChat ミニプログラム](miniprogram/README.md) | プラグイン経由で WeChat が音声を処理 | 1回最長60秒です。プラグインが使えない場合はテキストを貼り付けられます。 |
+
+**WeChat ミニプログラム · 開発中**
 
 端末内で使うモデルは初回にダウンロードします。デスクトップ版で Whisper を使うには Node.js 24 もインストールしてください。ログインすると接続先の設定、API キー、プロンプトを暗号化して同期できます。[同期サーバー](server/README.md)に録音や文字起こし、要約は送られません。同じ端末ではアカウントを切り替えてもノートは共通です。[プライバシーの詳細](docs/PRIVACY.md)
 
@@ -101,7 +102,7 @@ npm start
 
 [製品仕様](docs/SPEC.md) · [開発規約](docs/DEVELOPMENT.md) · [クライアント仕様](docs/CLIENT.md) · [API](docs/API.md) · [暗号化](docs/CRYPTO.md) · [ビルドと配布](docs/PACKAGING.md)
 
-macOS 版と Windows 版は Electron のコードを共有しています。Android 版は Kotlin と Jetpack Compose、WeChat ミニプログラムはネイティブ実装です。任意で導入できる同期サーバーは Node.js で動作します。
+macOS 版と Windows 版は Electron のコードを共有しています。Android 版は Kotlin と Jetpack Compose を使用しています。任意で導入できる同期サーバーは Node.js で動作します。
 
 リポジトリのルートで共通仕様とバージョンのテストを実行します。
 
@@ -116,6 +117,6 @@ sh scripts/test-next-version.sh
 node scripts/set-official-server.mjs https://api.your-domain.example
 ```
 
-`main` にプッシュするたびに [AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) が共通のバージョンを 1 回更新します。macOS ARM64、Windows x64、Android のビルドがすべて成功すると、DMG、EXE、署名済み APK を[同じ GitHub Release](https://github.com/aa24615/ai-voice-note/releases) に公開します。最初のプッシュ前に Android の署名用シークレットを設定してください。WeChat ミニプログラムは手動で公開します。
+`main` にプッシュするたびに [AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) が共通のバージョンを 1 回更新します。macOS ARM64、Windows x64、Android のビルドがすべて成功すると、DMG、EXE、署名済み APK を[同じ GitHub Release](https://github.com/aa24615/ai-voice-note/releases) に公開します。最初のプッシュ前に Android の署名用シークレットを設定してください。
 
 [MIT ライセンス](LICENSE)で配布しています。ソフトウェアの全部または重要な部分を配布する際は、著作権表示と許諾文を含めてください。[外部ライブラリ、音声モデル、サービス](docs/OPEN_SOURCE.md)にはそれぞれの利用条件があります。[コントリビューションガイド](CONTRIBUTING.md)

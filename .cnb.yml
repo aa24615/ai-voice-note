@@ -1,7 +1,6 @@
-# AI声记 CI。三条打包流水线互不影响，各自递增版本、打标签并上传 Release。
+# AI声记 CI。两条打包流水线互不影响，各自递增版本、打标签并上传 Release。
 # - web_trigger_release_android：签名 APK
 # - web_trigger_release_desktop：Windows 安装包。macOS dmg 只能在 Mac 上执行 npm run dist:mac
-# - web_trigger_release_miniprogram：小程序源码压缩包
 # 按钮在 .cnb/web_trigger.yml。正式标签只从 main 打出。
 
 "main":
@@ -225,73 +224,3 @@
             tag: desktop-v$VERSION
             attachments:
               - ./desktop/dist/AI声记-desktop-${VERSION}-win-x64.exe
-
-  web_trigger_release_miniprogram:
-    - name: release-miniprogram
-      lock:
-        key: tingji-miniprogram-release
-        wait: true
-        expires: 3600
-        timeout: 3600
-      docker:
-        image: node:24-bookworm
-      stages:
-        - name: prepare-version
-          script: |
-            set -eu
-            export DEBIAN_FRONTEND=noninteractive
-            apt-get update
-            apt-get install -y git
-            sh scripts/prepare-client-release.sh miniprogram
-        - name: read-planned-version
-          type: cnb:read-file
-          options:
-            filePath: release-plan.json
-          exports:
-            version: VERSION
-        - name: test-and-zip
-          script: |
-            set -eu
-            export DEBIAN_FRONTEND=noninteractive
-            node --test miniprogram/test/*.test.js
-            find miniprogram -name '*.js' -exec node --check {} \;
-            if [ -n "${official_server:-}" ]; then
-              node scripts/set-official-server.mjs "$official_server" miniprogram
-              echo "本次小程序包的官方服务器地址已写入工作区，不会提交进仓库"
-            fi
-            apt-get update
-            apt-get install -y --no-install-recommends zip
-            mkdir -p miniprogram/dist
-            (
-              cd miniprogram
-              zip -r "dist/AI声记-miniprogram-v${VERSION}.zip" . \
-                -x 'dist/*' -x 'test/*' -x '*.md' -x '*/.DS_Store'
-            )
-            test -s "miniprogram/dist/AI声记-miniprogram-v${VERSION}.zip"
-            unzip -l "miniprogram/dist/AI声记-miniprogram-v${VERSION}.zip"
-        - name: upload-artifact
-          uses: cnb.cool/cnb/plugins/cnbcool/upload-artifact@v1
-          with:
-            path: ./miniprogram/dist/AI声记-miniprogram-v${VERSION}.zip
-            name: AI声记-miniprogram-${VERSION}.zip
-        - name: commit-and-tag
-          script: |
-            set -eu
-            export DEBIAN_FRONTEND=noninteractive
-            apt-get update
-            apt-get install -y git
-            sh scripts/publish-client-release.sh
-        - name: create-release
-          type: git:release
-          options:
-            tag: miniprogram-v$VERSION
-            title: "AI声记小程序 v$VERSION"
-            descriptionFromFile: release-notes.md
-            latest: "true"
-        - name: upload-release-attachments
-          image: cnbcool/attachments:latest
-          settings:
-            type: UPLOAD
-            tag: miniprogram-v$VERSION
-            attachments:
-              - ./miniprogram/dist/AI声记-miniprogram-v${VERSION}.zip

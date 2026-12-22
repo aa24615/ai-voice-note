@@ -29,7 +29,7 @@ AI声记服务器不能接收或保存：
 | 端 | 目录 | 做法 |
 | --- | --- | --- |
 | 服务端 | `server/` | Node.js，无第三方运行时依赖 |
-| 微信小程序 | `miniprogram/` | 微信原生小程序，不使用 uni-app、Taro 或其他跨端框架 |
+| 微信小程序（开发中） | `miniprogram/` | 微信原生小程序，不使用 uni-app、Taro 或其他跨端框架 |
 | Android | `android/` | Kotlin + Jetpack Compose 原生应用 |
 | Windows 与 macOS | `desktop/` | 同一套 Electron 应用，分别打包 |
 
@@ -73,7 +73,7 @@ node scripts/set-official-server.mjs https://your-server.example
 | --- | --- | --- |
 | Android | Vosk 离线识别 | 应用私有目录 `filesDir/models/`，首次使用时下载 |
 | 桌面 | Transformers.js 上的 Whisper | `userData/models/`，首次转写时下载 |
-| 小程序 | 微信同声传译插件 | 不把模型打进小程序包 |
+| 小程序（开发中） | 微信同声传译插件 | 不把模型打进小程序包 |
 
 模型文件可以很大，不要提交进 Git。下载失败时保留录音，并允许稍后重试转写。
 
