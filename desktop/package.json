@@ -1,6 +1,6 @@
 {
   "name": "tingji-desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "AI声记桌面端，Windows 与 macOS 共用",
   "main": "main.js",
