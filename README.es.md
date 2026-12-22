@@ -92,6 +92,6 @@ Para incluir el servidor de sincronización en la compilación, sustituye el dom
 node scripts/set-official-server.mjs https://api.your-domain.example
 ```
 
-[GitHub Actions](https://github.com/aa24615/ai-voice-note/actions/workflows/release.yml) y [CNB](https://cnb.cool/zyan2026/ai-tingji) permiten publicar cada cliente por separado. [Genera los instaladores](https://github.com/aa24615/ai-voice-note/actions/workflows/desktop.yml) de Windows x64, macOS ARM64 o ambos y descárgalos desde **Artifacts**. Para publicarlos, selecciona `client=desktop` y configura `desktop_target` en el flujo de publicación. Mantén las claves de firma y el historial que las contiene fuera de los repositorios públicos.
+Con cada envío a `main`, [AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) incrementa una sola versión para macOS ARM64, Windows x64 y Android. Cuando las tres compilaciones terminan correctamente, el DMG, el EXE y el APK firmado se publican en [una misma versión de GitHub](https://github.com/aa24615/ai-voice-note/releases). Configura los secretos de firma de Android antes del primer envío. El miniprograma de WeChat se publica manualmente.
 
 El proyecto se distribuye con la [licencia MIT](LICENSE). Conserva los avisos de derechos de autor y de licencia al distribuir el programa o partes sustanciales del mismo. Los [componentes de terceros, modelos y servicios](docs/OPEN_SOURCE.md) tienen sus propias condiciones. Consulta la [guía de contribución](CONTRIBUTING.md).

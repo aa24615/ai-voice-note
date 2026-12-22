@@ -105,7 +105,7 @@ npm run dist
 - `dist/AI声记-desktop-0.1.0-win-x64.exe`
 - 未打包目录里的可执行文件是 `AI声记`（macOS）和 `AI声记.exe`（Windows）
 
-GitHub 的[打包 Windows 和 macOS](https://github.com/aa24615/ai-voice-note/actions/workflows/desktop.yml)支持手动选择 `both`、`windows` 或 `macos`，从运行页的 **Artifacts** 下载安装包。桌面代码推送到 `main` 时会自动打两端的包。要递增版本并发布到 Releases，请在[正式发版流程](https://github.com/aa24615/ai-voice-note/actions/workflows/release.yml)选 `client=desktop` 和 `desktop_target`。具体步骤见[打包指南](../docs/PACKAGING.md)。
+每次推送到 `main`，[AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) 会并行构建 macOS ARM64、Windows x64 和 Android，并以相同版本号发布到[同一个 GitHub Release](https://github.com/aa24615/ai-voice-note/releases)。首次推送前请按[打包指南](../docs/PACKAGING.md)配置 Android 签名。
 
 CNB 的「打包桌面端」生成 Windows 安装包。
 

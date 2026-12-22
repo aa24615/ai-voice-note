@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# 普通构建沿用源码版本，正式发版由上游任务统一分配版本。
+# 使用上游任务为三端统一分配的版本。
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ -n "${VERSION:-}" ]]; then
-  node scripts/apply-client-version.mjs desktop "$VERSION" "$RELEASE_TYPE"
-fi
+node scripts/apply-client-version.mjs all "$VERSION" "$RELEASE_TYPE" "$VERSION_CODE"
 if [[ -n "${OFFICIAL_SERVER:-}" ]]; then
   node scripts/set-official-server.mjs "$OFFICIAL_SERVER" desktop
 fi

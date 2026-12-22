@@ -30,7 +30,7 @@ chmod +x "$tmp/gh"
 git init -q --bare -b main "$tmp/remote.git"
 git init -q -b main "$tmp/work"
 mkdir -p "$tmp/work"/{android,desktop/lib,miniprogram/utils,scripts,dist}
-cp scripts/{apply-client-version.mjs,prepare-client-release.sh,next-version.sh,publish-github-release.sh} "$tmp/work/scripts/"
+cp scripts/{apply-client-version.mjs,plan-github-release.sh,next-version.sh,publish-github-release.sh} "$tmp/work/scripts/"
 cp LICENSE CHANGELOG.md "$tmp/work/"
 cp android/version.properties "$tmp/work/android/"
 cp desktop/{package.json,package-lock.json} "$tmp/work/desktop/"
@@ -41,54 +41,77 @@ git remote add origin "$tmp/remote.git"
 git add .
 git -c user.name=test -c user.email=test@example.com commit -qm baseline
 git push -q -u origin main
-export CLIENT VERSION VERSION_CODE GITHUB_SHA
-for scenario in android desktop windows macos miniprogram; do
-  CLIENT=$scenario
-  export DESKTOP_TARGET=both
-  if [[ "$scenario" == windows || "$scenario" == macos ]]; then
-    CLIENT=desktop
-    DESKTOP_TARGET=$scenario
+export CLIENT VERSION VERSION_CODE GITHUB_SHA GITHUB_OUTPUT="$tmp/output"
+plan() {
+  : > "$GITHUB_OUTPUT"
+  bash scripts/plan-github-release.sh
+  VERSION=$(sed -n 's/^version=//p' "$GITHUB_OUTPUT")
+  VERSION_CODE=$(sed -n 's/^code=//p' "$GITHUB_OUTPUT")
+}
+
+# 故意让桌面端版本领先，确认第一版从较高者开始，后续按标签递增。
+node scripts/apply-client-version.mjs desktop 9.0.0 patch
+git add -- desktop CHANGELOG.md
+git -c user.name=test -c user.email=test@example.com commit -qm desktop
+git push -q origin main
+first=$(git rev-parse HEAD)
+baseCode=$(sed -n 's/^VERSION_CODE=//p' android/version.properties)
+for scenario in first second miniprogram; do
+  if [[ "$scenario" == second ]]; then
+    git -c user.name=test -c user.email=test@example.com commit --allow-empty -qm "next push"
+    git push -q origin main
   fi
   GITHUB_SHA=$(git rev-parse HEAD)
-  release_type=patch sh scripts/prepare-client-release.sh "$CLIENT"
-  VERSION=$(node -p 'require("./release-plan.json").version')
-  VERSION_CODE=$(node -p 'require("./release-plan.json").versionCode')
-  tag="$CLIENT-v$VERSION"
-  git restore .
-  case "$CLIENT" in
-    android) echo apk > "dist/AI声记-v$VERSION-$VERSION_CODE.apk" ;;
-    desktop)
-      exe="dist/AI声记-desktop-$VERSION-win-x64.exe"
-      dmg="dist/AI声记-desktop-$VERSION-mac-arm64.dmg"
-      case "$DESKTOP_TARGET" in
-        both) echo exe > "$exe" ;;
-        windows) echo dmg > "$dmg" ;;
-        macos) echo exe > "$exe" ;;
-      esac
-      if bash scripts/publish-github-release.sh; then exit 1; fi
-      [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || exit 1
-      echo exe > "$exe"
-      echo dmg > "$dmg" ;;
-    miniprogram) echo zip > "dist/AI声记-miniprogram-v$VERSION.zip" ;;
-  esac
-  if FAIL_UPLOAD=yes bash scripts/publish-github-release.sh; then exit 1; fi
-  [[ "$(cat "state-$tag")" == true ]] || exit 1
-  published=$(git rev-parse "$tag")
-  [[ "$published" == "$(git --git-dir="$tmp/remote.git" rev-parse main)" ]] || exit 1
-  [[ "$published" == "$(git --git-dir="$tmp/remote.git" rev-parse "$tag")" ]] || exit 1
-  git checkout -q --detach "$GITHUB_SHA"
-  bash scripts/publish-github-release.sh
-  [[ "$(cat "state-$tag")" == false && "$(git rev-parse "$tag")" == "$published" ]] || exit 1
-  case "$scenario" in
-    desktop) label="Windows x64、macOS ARM64"; expected="$exe $dmg" ;;
-    windows) label="Windows x64"; expected="$exe" ;;
-    macos) label="macOS ARM64"; expected="$dmg" ;;
-  esac
-  if [[ "$CLIENT" == desktop ]]; then
-    grep -Fxq -- "- 安装包：$label" release-notes.md
-    [[ "$(cat "assets-$tag")" == "release upload $tag $expected LICENSE --clobber" ]] || exit 1
+  CLIENT=all
+  if [[ "$scenario" == miniprogram ]]; then CLIENT=miniprogram; fi
+  plan
+  if [[ "$CLIENT" == all ]]; then
+    if [[ "$scenario" == first ]]; then n=1; else n=2; fi
+    [[ "$VERSION" == "9.0.$n" && "$VERSION_CODE" == "$((baseCode + n))" ]]
+    tag="v$VERSION"
+    assets=("dist/AI声记-desktop-$VERSION-mac-arm64.dmg"
+            "dist/AI声记-desktop-$VERSION-win-x64.exe"
+            "dist/AI声记-android-$VERSION-$VERSION_CODE.apk")
+  else
+    tag="miniprogram-v$VERSION"
+    assets=("dist/AI声记-miniprogram-v$VERSION.zip")
   fi
+
+  for asset in "${assets[@]}"; do echo package > "$asset"; done
+  for asset in "${assets[@]}"; do
+    : > "$asset"
+    if bash scripts/publish-github-release.sh; then exit 1; fi
+    [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && ! -e "state-$tag" ]]
+    echo package > "$asset"
+  done
+
+  if FAIL_UPLOAD=yes bash scripts/publish-github-release.sh; then exit 1; fi
+  [[ "$(cat "state-$tag")" == true ]]
+  published=$(git rev-parse "$tag")
+  [[ "$(git --git-dir="$tmp/remote.git" rev-parse main)" == "$GITHUB_SHA" ]]
+  [[ "$(git --git-dir="$tmp/remote.git" rev-parse "$tag")" == "$published" ]]
+  [[ "$(git rev-parse "$tag^")" == "$GITHUB_SHA" ]]
+  if [[ "$CLIENT" == all ]]; then
+    grep -Fxq "VERSION_NAME=$VERSION" android/version.properties
+    grep -Fxq "VERSION_CODE=$VERSION_CODE" android/version.properties
+    [[ "$(node -p 'require("./desktop/package.json").version')" == "$VERSION" ]]
+    [[ "$(node -p 'require("./desktop/package-lock.json").packages[""].version')" == "$VERSION" ]]
+    grep -Fq "APP_VERSION = \"$VERSION\"" desktop/lib/constants.js
+    git diff --exit-code "$GITHUB_SHA" "$tag" -- miniprogram
+  fi
+  git checkout -q -B main "$GITHUB_SHA"
+  plan
+  bash scripts/publish-github-release.sh
+  [[ "$(cat "state-$tag")" == false && "$(git rev-parse "$tag")" == "$published" ]]
+  [[ "$(cat "assets-$tag")" == "release upload $tag ${assets[*]} LICENSE --clobber" ]]
   git restore --staged --worktree .
-  git checkout -q --detach "$published"
-  echo "PASS: $scenario 构建附件、原子推送、草稿重试"
+  echo "PASS: $scenario 附件齐全、统一版本、草稿重试、main 未改动"
 done
+
+CLIENT=all
+GITHUB_SHA=$first
+git checkout -q --detach "$first"
+plan
+[[ "$VERSION" == 9.0.1 && "$VERSION_CODE" == "$((baseCode + 1))" ]]
+FAIL_UPLOAD=yes bash scripts/publish-github-release.sh
+echo "PASS: 重跑已发布的源码不新增版本"

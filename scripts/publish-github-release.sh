@@ -6,21 +6,11 @@ cd "$(dirname "$0")/.."
 : "${GH_TOKEN:?缺少 GitHub 发布令牌}"
 
 case "$CLIENT" in
-  android)
-    files=(android/version.properties)
-    assets=("dist/AI声记-v${VERSION}-${VERSION_CODE}.apk")
-    ;;
-  desktop)
-    files=(desktop/package.json desktop/package-lock.json desktop/lib/constants.js)
-    export DESKTOP_TARGET="${DESKTOP_TARGET:-both}"
-    win="dist/AI声记-desktop-${VERSION}-win-x64.exe"
-    mac="dist/AI声记-desktop-${VERSION}-mac-arm64.dmg"
-    case "$DESKTOP_TARGET" in
-      both) assets=("$win" "$mac") ;;
-      windows) assets=("$win") ;;
-      macos) assets=("$mac") ;;
-      *) echo "未知桌面平台" >&2; exit 1 ;;
-    esac
+  all)
+    files=(android/version.properties desktop/package.json desktop/package-lock.json desktop/lib/constants.js)
+    assets=("dist/AI声记-desktop-${VERSION}-mac-arm64.dmg"
+            "dist/AI声记-desktop-${VERSION}-win-x64.exe"
+            "dist/AI声记-android-${VERSION}-${VERSION_CODE}.apk")
     ;;
   miniprogram)
     files=(miniprogram/utils/copy.js)
@@ -52,8 +42,8 @@ else
   git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
     commit -m "chore: release $CLIENT v$VERSION"
   git tag "$tag"
-  # main 前进时整次推送失败，避免把旧构建挂到新代码上。
-  git push --atomic origin HEAD:refs/heads/main "refs/tags/$tag"
+  # 只推送带版本文件的标签，避免回写 main 触发新发布或覆盖排队的推送。
+  git push origin "refs/tags/$tag"
 fi
 
 if draft=$(gh release view "$tag" --json isDraft --jq .isDraft); then

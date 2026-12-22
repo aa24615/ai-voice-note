@@ -92,6 +92,6 @@ To bundle your sync server URL, replace the example domain below with your own.
 node scripts/set-official-server.mjs https://api.your-domain.example
 ```
 
-[GitHub Actions](https://github.com/aa24615/ai-voice-note/actions/workflows/release.yml) and [CNB](https://cnb.cool/zyan2026/ai-tingji) version each client independently. [Build desktop installers](https://github.com/aa24615/ai-voice-note/actions/workflows/desktop.yml) for Windows x64, macOS ARM64 or both and download them from **Artifacts**. To publish, select `client=desktop` and set `desktop_target` in the release workflow. Keep signing material out of public source and history.
+Each push to `main` runs [AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) once. macOS ARM64, Windows x64 and Android share a version number and appear in [one GitHub Release](https://github.com/aa24615/ai-voice-note/releases) after all three builds succeed. Configure the Android signing secrets before pushing. The WeChat Mini Program remains a manual release.
 
 The [MIT license](LICENSE) allows commercial use, modification and redistribution. Retain the copyright and license notices when distributing the software or substantial portions of it. [Third-party components, speech models and services](docs/OPEN_SOURCE.md) have their own terms. See [how to contribute](CONTRIBUTING.md).

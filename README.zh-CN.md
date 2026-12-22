@@ -92,7 +92,7 @@ sh scripts/test-next-version.sh
 node scripts/set-official-server.mjs https://api.your-domain.example
 ```
 
-在 [GitHub Actions](https://github.com/aa24615/ai-voice-note/actions/workflows/release.yml) 选择「打包并发布 AI声记 → Run workflow」，按客户端独立发版。选择 `client=desktop` 后，可用 `desktop_target` 单独发布 Windows x64、macOS ARM64 或同时发布两端。只需安装包时，运行[打包 Windows 和 macOS](https://github.com/aa24615/ai-voice-note/actions/workflows/desktop.yml)，在 **Artifacts** 中下载。[CNB](https://cnb.cool/zyan2026/ai-tingji) 的 `main` 分支也提供 Android、桌面端和小程序各自的打包按钮。每条流水线独立递增版本。请先阅读[发布前检查](docs/PACKAGING.md#公开发布前检查)，避免公开原始签名材料及其历史。
+每次推送到 `main`，[AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) 自动递增一次版本号，并行打包 macOS ARM64、Windows x64 和 Android。三端全部成功后，DMG、EXE 和签名 APK 一起上传到[同一个 GitHub Release](https://github.com/aa24615/ai-voice-note/releases)。首次推送前请按[打包指南](docs/PACKAGING.md#android-签名)配置 Android 签名。小程序保留手动发版。
 
 ## 开源与贡献
 

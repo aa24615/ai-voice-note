@@ -92,6 +92,6 @@ sh scripts/test-next-version.sh
 node scripts/set-official-server.mjs https://api.your-domain.example
 ```
 
-[GitHub Actions](https://github.com/aa24615/ai-voice-note/actions/workflows/release.yml) と [CNB](https://cnb.cool/zyan2026/ai-tingji) でクライアント別にリリースできます。[デスクトップ版のビルド](https://github.com/aa24615/ai-voice-note/actions/workflows/desktop.yml)では Windows x64 と macOS ARM64 を個別または同時に選択し、**Artifacts** からダウンロードできます。公開時は `client=desktop` を選び、`desktop_target` を指定します。署名鍵やそれを含む履歴は公開しないでください。
+`main` にプッシュするたびに [AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) が共通のバージョンを 1 回更新します。macOS ARM64、Windows x64、Android のビルドがすべて成功すると、DMG、EXE、署名済み APK を[同じ GitHub Release](https://github.com/aa24615/ai-voice-note/releases) に公開します。最初のプッシュ前に Android の署名用シークレットを設定してください。WeChat ミニプログラムは手動で公開します。
 
 [MIT ライセンス](LICENSE)で配布しています。ソフトウェアの全部または重要な部分を配布する際は、著作権表示と許諾文を含めてください。[外部ライブラリ、音声モデル、サービス](docs/OPEN_SOURCE.md)にはそれぞれの利用条件があります。[コントリビューションガイド](CONTRIBUTING.md)

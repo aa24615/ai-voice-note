@@ -40,9 +40,8 @@ node scripts/set-official-server.mjs https://api.your-domain.example
 ### 首次配置
 
 1. 使用已按上方清单检查过的源码建立 GitHub 仓库。保留 `.github/workflows/` 和 `scripts/`，将 `main` 设为默认分支，启用 Actions。**不要把带有 Android 签名材料的旧仓库直接镜像到公开仓库。** 自动生成的源码归档也会包含标签指向的文件。
-2. [自动检查](../.github/workflows/ci.yml)在推送到 `main` 或向它提交 PR 时运行。测试和调试构建不需要发布 Secrets，也不递增版本。
-3. [手动发版](../.github/workflows/release.yml)只从最新的 `main` 启动。只有发布任务申请 `contents: write`，使用内置的 `GITHUB_TOKEN`。请确认仓库规则允许该任务推送版本提交和客户端标签、创建 Release。若分支保护禁止直接推送，发布会停止，不会强制覆盖。
-4. 仅 Android 正式发版需要下方两个仓库 Secrets。桌面端和小程序可以独立发版。
+2. [AI声记 CI](../.github/workflows/ci.yml) 是唯一的 GitHub 工作流。向 `main` 提交 PR 时只做测试和 Android 调试构建。合并或直接推送到 `main` 时自动发布三端，包含只改文档的推送。
+3. 请在首次推送前配置以下两个 Android 签名 Secrets。只有发布任务申请 `contents: write`，使用内置 `GITHUB_TOKEN`，仓库规则需允许创建版本标签和 Release。仓库变量 `OFFICIAL_SERVER` 可选，填入的服务器地址会随安装包公开。
 
 ### Android 签名
 
@@ -64,37 +63,31 @@ base64 < "$signing_dir/tingji-release.jks" | tr -d '\r\n' | gh secret set ANDROI
 base64 < "$signing_dir/keystore.properties" | tr -d '\r\n' | gh secret set ANDROID_KEYSTORE_PROPERTIES_BASE64 --repo "$repo"
 ```
 
-### 只打 Windows 或 macOS 安装包
+### 三端统一发版
 
-打开 [打包 Windows 和 macOS](https://github.com/aa24615/ai-voice-note/actions/workflows/desktop.yml)，点击 **Run workflow**，选择分支和 `target`。可选的 `official_server` 会随安装包公开。普通构建沿用当前桌面版本，完成后在运行页面底部的 **Artifacts** 下载对应压缩包。它不会改版本、打标签或创建 Release。
+每次推送到 `main` 时，[AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) 按以下顺序工作。
 
-| target | 构建机 | 下载内容 |
-| --- | --- | --- |
-| `both`（默认） | Windows 和 macOS 并行 | 以下两个安装包，各一个 Artifact |
-| `windows` | Windows x64 | `package-Windows-X64` 中的 NSIS EXE |
-| `macos` | Apple Silicon | `package-macOS-ARM64` 中的 DMG |
+1. 运行测试，读取桌面端、Android 和最新统一标签的版本，取最高版本增加一个补丁号。Android 的 `versionCode` 单独加 1。例如两个客户端都从 `0.1.0` 开始，首次发布为 `v0.1.1`，下次为 `v0.1.2`。
+2. 并行构建三个安装包。桌面端使用各自的原生构建机，暂未配置开发者签名。Android 使用原发布证书，校验签名、版本号和更新编号。
+3. 确认三个附件均已生成，创建一个版本标签，将下列三个安装包及 `LICENSE` 上传到同一份草稿。上传成功后才会公开到 [Releases](https://github.com/aa24615/ai-voice-note/releases)。
 
-推送到 `main` 且修改了桌面代码或桌面打包流程时，也会自动构建两端。桌面目录下单独的 Markdown 改动不触发打包。某个平台失败时，另一端继续构建，成功的安装包仍可单独下载。两个平台都未配置开发者签名。
+| 平台 | v0.1.1 示例 |
+| --- | --- |
+| macOS ARM64 | `AI声记-desktop-0.1.1-mac-arm64.dmg` |
+| Windows x64 | `AI声记-desktop-0.1.1-win-x64.exe` |
+| Android | `AI声记-android-0.1.1-2.apk` |
 
-### 打包发布
+同一次推送包含多个提交也只发布一次。连续推送排队构建。标签指向以本次推送为父提交的版本快照，包含统一后的版本文件和更新说明。流水线只推送标签，避免回写 `main` 干扰后续提交。查找已发布版本请查看对应标签。
 
-打开 **Actions → 打包并发布 AI声记 → Run workflow**，选择 `main`，填写 `client` 和 `release_type`。默认 `patch` 将 `0.1.0` 递增为 `0.1.1`，`minor` 和 `major` 分别递增为 `0.2.0` 和 `1.0.0`。可选的 `official_server` 只写入本次构建，随安装包公开可读，请勿填写密钥。
-
-| client | 标签 | GitHub Release 附件 |
-| --- | --- | --- |
-| `android` | `android-v*` | 签名 APK，`versionCode` 同时加 1 |
-| `desktop` | `desktop-v*` | 按 `desktop_target` 选择 `both`（默认）、`windows` 或 `macos`，共用桌面版本 |
-| `miniprogram` | `miniprogram-v*` | 微信开发者工具可导入的源码 ZIP，不上传微信公众平台 |
-
-每个 Release 还会附上项目 `LICENSE`。桌面发版复用上面的原生构建任务。选择 `both` 时，两端使用同一版本，任一失败都不会发布。单平台发版只发布该平台的附件，下次发版会继续递增桌面版本。所有所需产物都成功后，发布任务才会提交所选客户端的版本文件和 `CHANGELOG.md`，原子推送分支与标签，创建草稿，上传附件，最后公开该版本给仓库读者。
+微信小程序保留手动发布。在同一工作流选择 **Run workflow**，分支选 `main`，`client` 选 `miniprogram`，生成独立的 `miniprogram-v*` 和源码 ZIP。它不占用三端版本号。
 
 ### 失败重试
 
-- 构建失败或附件缺失时，远端版本不变。若 `main` 在构建期间有新提交，请从最新 `main` 重新触发。三个客户端共同写入更新记录，请等上一轮完成再开始下一轮。
-- 标签已推送但上传失败时，在原运行记录选择 **Re-run failed jobs**，在构建产物保留期内重试发布任务。脚本核对标签的父提交和版本文件后续传草稿。不要重新发起一次版本递增。已发布的版本不会被覆盖。
-- GitHub 与 CNB 各自只写入所在平台。若同一项目使用两个平台，请先同步版本提交和标签，再切换发版平台，避免同一版本出现两套构建。
+- 任一构建失败或缺少附件时不会发布。修复签名或环境问题后在原运行记录选择 **Re-run failed jobs**。
+- 若已推送标签但上传中断，重跑会检查标签的父提交及版本文件，只续传该版本草稿。重新执行同一份源码会复用原版本，已公开附件不会被覆盖。
+- CNB 仍使用独立客户端版本和标签。不要将含私有签名材料的 CNB 版本历史或标签推送到公开仓库。
 
-本地可运行 `bash scripts/test-github-release.sh` 验证发布逻辑。测试使用临时 Git 仓库和模拟的 GitHub CLI，不会向真实远程仓库发版。
+本地可运行 `bash scripts/test-github-release.sh` 验证统一版本、缺失附件及重试行为。测试使用临时仓库和模拟的 GitHub CLI。
 
 ## CNB 发版
 

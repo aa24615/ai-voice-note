@@ -11,6 +11,10 @@ const TYPE_LABELS = {
 };
 
 const CLIENTS = {
+  all: {
+    heading: "AI声记",
+    title: (version) => `AI声记 v${version}`,
+  },
   android: {
     heading: "Android",
     title: (version) => `AI声记 Android ${version}`,
@@ -123,10 +127,10 @@ function updateMiniprogram(projectRoot, version) {
   fs.writeFileSync(copyPath, next);
 }
 
-export function applyClientVersion(projectRoot, { client, version, versionCode, releaseType, desktopTarget }) {
+export function applyClientVersion(projectRoot, { client, version, versionCode, releaseType }) {
   const clientInfo = CLIENTS[client];
   if (!clientInfo) {
-    throw new Error("客户端只能是 android、desktop 或 miniprogram");
+    throw new Error("客户端只能是 all、android、desktop 或 miniprogram");
   }
   if (!/^\d+\.\d+\.\d+$/.test(version)) {
     throw new Error("版本必须为 x.y.z");
@@ -137,22 +141,21 @@ export function applyClientVersion(projectRoot, { client, version, versionCode, 
   }
 
   const extraLines = [];
-  if (client === "android") {
+  if (client === "android" || client === "all") {
     if (!Number.isInteger(versionCode) || versionCode < 1) {
       throw new Error("VERSION_CODE 无效");
+    }
+    if (client === "all") {
+      updateDesktop(projectRoot, version);
+      extraLines.push("- 安装包：macOS ARM64 DMG、Windows x64 EXE、Android APK");
     }
     updateAndroid(projectRoot, version, versionCode);
     extraLines.push(`- versionCode：${versionCode}`);
   } else if (versionCode != null) {
     throw new Error("只有 Android 使用 versionCode");
   } else if (client === "desktop") {
-    // CNB 的桌面流水线只打 Windows，GitHub 显式传入本次需要的平台。
-    const platforms = { windows: "Windows x64", macos: "macOS ARM64", both: "Windows x64、macOS ARM64" };
-    if (desktopTarget != null && !Object.hasOwn(platforms, desktopTarget)) {
-      throw new Error("桌面平台只能是 both、windows 或 macos");
-    }
     updateDesktop(projectRoot, version);
-    extraLines.push("- 安装包：" + (desktopTarget == null ? "Windows" : platforms[desktopTarget]));
+    extraLines.push("- 安装包：Windows");
   } else {
     updateMiniprogram(projectRoot, version);
     extraLines.push("- 安装包：微信小程序源码压缩包");
@@ -162,8 +165,8 @@ export function applyClientVersion(projectRoot, { client, version, versionCode, 
   const plan = {
     client,
     version,
-    versionCode: client === "android" ? String(versionCode) : "",
-    tag: `${client}-v${version}`,
+    versionCode: versionCode == null ? "" : String(versionCode),
+    tag: client === "all" ? `v${version}` : `${client}-v${version}`,
     title: clientInfo.title(version),
   };
   fs.writeFileSync(path.join(projectRoot, "release-plan.json"), `${JSON.stringify(plan)}\n`);
@@ -174,13 +177,13 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(path.resolve
 if (isMain) {
   const [client, version, releaseType, codeText] = process.argv.slice(2);
   if (!client || !version || !releaseType) {
-    console.error("用法: node scripts/apply-client-version.mjs <android|desktop|miniprogram> 0.1.1 patch [versionCode]");
+    console.error("用法: node scripts/apply-client-version.mjs <all|android|desktop|miniprogram> 0.1.1 patch [versionCode]");
     process.exit(1);
   }
   try {
     const versionCode = codeText == null ? undefined : Number(codeText);
     const plan = applyClientVersion(rootDefault, {
-      client, version, versionCode, releaseType, desktopTarget: process.env.DESKTOP_TARGET,
+      client, version, versionCode, releaseType,
     });
     console.log(`已写入 ${plan.title}，标签 ${plan.tag}`);
   } catch (error) {

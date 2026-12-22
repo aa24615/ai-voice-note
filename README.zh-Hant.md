@@ -92,6 +92,6 @@ sh scripts/test-next-version.sh
 node scripts/set-official-server.mjs https://api.your-domain.example
 ```
 
-[GitHub Actions](https://github.com/aa24615/ai-voice-note/actions/workflows/release.yml) 與 [CNB](https://cnb.cool/zyan2026/ai-tingji) 可分別發佈各用戶端。[桌面打包流程](https://github.com/aa24615/ai-voice-note/actions/workflows/desktop.yml)可分別或同時建置 Windows x64、macOS ARM64 安裝檔，完成後可從 **Artifacts** 下載。正式發佈時選擇 `client=desktop` 並設定 `desktop_target`。請勿公開簽署金鑰或包含金鑰的歷史紀錄。
+每次推送至 `main`，[AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) 會為 macOS ARM64、Windows x64 與 Android 遞增一次共用版本號。三端建置成功後，DMG、EXE 和已簽署的 APK 將發佈至[同一個 GitHub Release](https://github.com/aa24615/ai-voice-note/releases)。首次推送前請設定 Android 簽署密鑰。微信小程式仍採手動發佈。
 
 專案採用 [MIT 授權條款](LICENSE)。散布軟體或其重要部分時，請保留著作權及授權聲明。[第三方元件、語音模型與線上服務](docs/OPEN_SOURCE.md)各有其使用條款。歡迎參閱[貢獻指南](CONTRIBUTING.md)。
