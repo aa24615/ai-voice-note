@@ -1,6 +1,6 @@
 "use strict";
 
-const APP_VERSION = "0.1.0";
+const APP_VERSION = "0.1.2";
 const DEFAULT_STT_MODEL = "Xenova/whisper-small";
 const MOCK_TRANSCRIPT = "这是一段测试转写。";
 
