@@ -1,0 +1,7 @@
+page {
+  background: #F6F4EF;
+}
+.note-remark, .note-title {
+  word-break: break-all;
+  white-space: pre-wrap;
+}

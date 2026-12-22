@@ -1,0 +1,190 @@
+{
+  "plans": [
+    {
+      "id": "zip-eres",
+      "name": "中文推荐 · Zipformer Small",
+      "engine": "zipformerCtc",
+      "files": {
+        "asr": "zip",
+        "tokens": "zipTokens",
+        "segmentation": "seg",
+        "embedding": "eres"
+      }
+    },
+    {
+      "id": "zip-camp",
+      "name": "轻量中文 · Zipformer Small",
+      "engine": "zipformerCtc",
+      "files": {
+        "asr": "zip",
+        "tokens": "zipTokens",
+        "segmentation": "seg",
+        "embedding": "camp"
+      }
+    },
+    {
+      "id": "para-eres",
+      "name": "中文速记 · Paraformer Small",
+      "engine": "paraformer",
+      "files": {
+        "asr": "para",
+        "tokens": "paraTokens",
+        "segmentation": "seg",
+        "embedding": "eres"
+      }
+    },
+    {
+      "id": "sense-campMix",
+      "name": "中粤英日韩 · SenseVoice",
+      "engine": "senseVoice",
+      "files": {
+        "asr": "sense",
+        "tokens": "senseTokens",
+        "segmentation": "seg",
+        "embedding": "campMix"
+      }
+    },
+    {
+      "id": "paraFull-eres",
+      "name": "中文会议 · Paraformer",
+      "engine": "paraformer",
+      "files": {
+        "asr": "paraFull",
+        "tokens": "paraFullTokens",
+        "segmentation": "seg",
+        "embedding": "eres"
+      }
+    },
+    {
+      "id": "zipFull-eres",
+      "name": "中文大模型 · Zipformer",
+      "engine": "zipformerCtc",
+      "files": {
+        "asr": "zipFull",
+        "tokens": "zipTokens",
+        "segmentation": "seg",
+        "embedding": "eres"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "ms",
+      "name": "魔搭 + GitHub",
+      "model": "ms",
+      "voice": "gh"
+    },
+    {
+      "id": "hf",
+      "name": "Hugging Face",
+      "model": "hf",
+      "voice": "hf"
+    },
+    {
+      "id": "mixed",
+      "name": "Hugging Face + GitHub",
+      "model": "hf",
+      "voice": "gh"
+    }
+  ],
+  "files": {
+    "seg": {
+      "bytes": 5992913,
+      "sha256": "220ad67ca923bef2fa91f2390c786097bf305bceb5e261d4af67b38e938e1079",
+      "urls": {
+        "hf": "https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/resolve/main/model.onnx",
+        "ms": "https://modelscope.cn/models/pengzhendong/sherpa-onnx-pyannote-segmentation-3-0/resolve/master/model.onnx"
+      }
+    },
+    "eres": {
+      "bytes": 39593762,
+      "sha256": "f1ee61be04000b50392a63442e5dd9feaea7e81dddd494d3647cf1c3d88a1498",
+      "urls": {
+        "hf": "https://huggingface.co/csukuangfj/speaker-embedding-models/resolve/main/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx",
+        "gh": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx"
+      }
+    },
+    "camp": {
+      "bytes": 28281139,
+      "sha256": "e6af4d4c444f3dab01d991bb9b7d5af98eb979e329f6c8880a19d5553561ed25",
+      "urls": {
+        "hf": "https://huggingface.co/csukuangfj/speaker-embedding-models/resolve/main/3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx",
+        "gh": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx"
+      }
+    },
+    "campMix": {
+      "bytes": 28281165,
+      "sha256": "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b",
+      "urls": {
+        "hf": "https://huggingface.co/csukuangfj/speaker-embedding-models/resolve/main/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx",
+        "gh": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx"
+      }
+    },
+    "zip": {
+      "bytes": 62666860,
+      "sha256": "32e5f17cc9a77d480f8d94bda97b7cc7a40965b6651b35385813f561a74129c8",
+      "urls": {
+        "hf": "https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-ctc-small-zh-int8-2025-07-16/resolve/main/model.int8.onnx",
+        "ms": "https://modelscope.cn/models/csukuangfj/sherpa-onnx-zipformer-ctc-small-zh-int8-2025-07-16/resolve/master/model.int8.onnx"
+      }
+    },
+    "zipTokens": {
+      "bytes": 13366,
+      "sha256": "6fed8c6c248516f38e7faa19404b57413e8ce259f1cbc1fa4aebc86eac32fdfd",
+      "urls": {
+        "hf": "https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-ctc-small-zh-int8-2025-07-16/resolve/main/tokens.txt",
+        "ms": "https://modelscope.cn/models/csukuangfj/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03/resolve/master/tokens.txt"
+      }
+    },
+    "zipFull": {
+      "bytes": 367074356,
+      "sha256": "e291b9c468b651e2697caa09bc684326c3addc6a019e78eb537cfd1a8248ca07",
+      "urls": {
+        "hf": "https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03/resolve/main/model.int8.onnx",
+        "ms": "https://modelscope.cn/models/csukuangfj/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03/resolve/master/model.int8.onnx"
+      }
+    },
+    "sense": {
+      "bytes": 237115547,
+      "sha256": "12ca1a2ae7ecf3e0019ef2822307ee0b5cadc9196569e379b4c4026f8205276d",
+      "urls": {
+        "hf": "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09/resolve/main/model.int8.onnx"
+      }
+    },
+    "senseTokens": {
+      "bytes": 315894,
+      "sha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc",
+      "urls": {
+        "hf": "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09/resolve/main/tokens.txt"
+      }
+    },
+    "para": {
+      "bytes": 81828675,
+      "sha256": "3ef6c19369b912f7caf3cef8e545c5ccd1a33d9d7ec792a46668dc41c4b229ec",
+      "urls": {
+        "hf": "https://huggingface.co/csukuangfj/sherpa-onnx-paraformer-zh-small-2024-03-09/resolve/main/model.int8.onnx"
+      }
+    },
+    "paraTokens": {
+      "bytes": 75352,
+      "sha256": "4b2d964e18b9cf139b473003b6698fb2ed9a2a5ec55b93daa677b28f578897aa",
+      "urls": {
+        "hf": "https://huggingface.co/csukuangfj/sherpa-onnx-paraformer-zh-small-2024-03-09/resolve/main/tokens.txt"
+      }
+    },
+    "paraFull": {
+      "bytes": 238429929,
+      "sha256": "53813ee1d41722cc6370a571c887e6d0b391d25b8312cf714a31af85ea603812",
+      "urls": {
+        "hf": "https://huggingface.co/csukuangfj/sherpa-onnx-paraformer-zh-int8-2025-10-07/resolve/main/model.int8.onnx"
+      }
+    },
+    "paraFullTokens": {
+      "bytes": 75756,
+      "sha256": "59aba8873a2ed1e122c25fee421e25f283b63290efbde85c1f01a853d83cb6e6",
+      "urls": {
+        "hf": "https://huggingface.co/csukuangfj/sherpa-onnx-paraformer-zh-int8-2025-10-07/resolve/main/tokens.txt"
+      }
+    }
+  }
+}

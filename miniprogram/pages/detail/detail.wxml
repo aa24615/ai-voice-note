@@ -1,0 +1,37 @@
+<view class="page" wx:if="{{missing}}">
+  <view class="empty">找不到这条录音。</view>
+</view>
+<view class="page" wx:else>
+  <view class="note-title">{{title}}</view>
+  <view class="meta">{{timeText}} · {{durationText}}</view>
+  <view wx:if="{{remark}}" class="card note-remark"><text user-select>{{remark}}</text></view>
+  <button class="btn btn-accent" hover-class="btn-hover" bindtap="togglePlay">{{playing ? '暂停' : '播放录音'}}</button>
+
+  <view class="label">转写</view>
+  <view wx:if="{{transcriptStatus === 'running'}}" class="hint">正在转写</view>
+  <view wx:if="{{transcriptError}}" class="error">{{transcriptError}}</view>
+  <textarea
+    class="textarea transcript"
+    maxlength="200000"
+    value="{{transcript}}"
+    bindinput="onTranscript"
+    placeholder="{{pluginReady ? '可以修改转写文字' : pluginHint}}"
+    placeholder-style="color:#6B645B"
+  />
+  <view wx:if="{{!pluginReady}}" class="hint">{{pluginHint}}</view>
+
+  <button class="btn" hover-class="btn-hover" bindtap="saveText">保存转写</button>
+  <button class="btn" hover-class="btn-hover" bindtap="retranscribe">重新转写</button>
+  <text class="label">本次总结</text>
+  <picker range="{{profileOptions}}" range-key="label" value="{{profileIndex}}" disabled="{{summaryStatus === 'running'}}" bindchange="selectProfile">
+    <view class="input">{{profileOptions[profileIndex].label}} ▾</view>
+  </picker>
+  <button class="btn btn-accent" hover-class="btn-hover" bindtap="summarize">生成总结</button>
+  <view wx:if="{{summaryStatus === 'running' && progressText}}" class="hint">{{progressText}}</view>
+  <view wx:if="{{summaryError}}" class="error">{{summaryError}}</view>
+  <view wx:if="{{summary}}" class="card">
+    <view class="meta" wx:if="{{summaryModel}}">模型 {{summaryModel}}</view>
+    <view class="summary-body">{{summary}}</view>
+  </view>
+  <button class="btn btn-danger" hover-class="btn-hover" bindtap="remove">删除</button>
+</view>

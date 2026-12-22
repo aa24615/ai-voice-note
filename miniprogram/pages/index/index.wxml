@@ -1,0 +1,57 @@
+<view class="page page-pad">
+  <view class="row">
+    <text class="brand">AI声记</text>
+    <text class="link" bindtap="openSettings">设置</text>
+  </view>
+  <view class="hint">{{slogan}}</view>
+  <view class="filters">
+    <input class="input" type="text" confirm-type="search" placeholder="搜索录音名称" value="{{query}}" bindinput="search" disabled="{{!!editingId}}" />
+    <view class="row">
+      <picker range="{{periods}}" value="{{periodIndex}}" bindchange="selectPeriod" disabled="{{!!editingId}}">
+        <view class="period">{{periods[periodIndex]}} ▾</view>
+      </picker>
+      <text class="meta">共 {{total}} 条</text>
+      <text class="link reset" wx:if="{{filtering && !editingId}}" bindtap="resetFilters">重置</text>
+    </view>
+    <view wx:if="{{custom}}" class="row dates">
+      <picker mode="date" value="{{start}}" data-field="start" bindchange="selectDate" disabled="{{!!editingId}}">
+        <view class="date">{{start || '开始日期'}}</view>
+      </picker>
+      <text>至</text>
+      <picker mode="date" value="{{end}}" data-field="end" bindchange="selectDate" disabled="{{!!editingId}}">
+        <view class="date">{{end || '结束日期'}}</view>
+      </picker>
+    </view>
+  </view>
+  <view wx:if="{{loadError}}" class="error">{{loadError}}</view>
+  <view wx:elif="{{rangeError}}" class="error">{{rangeError}}</view>
+  <view wx:elif="{{notes.length === 0}}" class="empty">{{filtering ? '没有匹配的录音' : emptyText}}</view>
+  <view wx:else>
+    <view class="card" wx:for="{{notes}}" wx:key="id">
+      <view wx:if="{{editingId === item.id}}">
+        <text class="label">名称</text>
+        <input class="input" value="{{nameDraft}}" maxlength="120" bindinput="changeName" placeholder="自动命名" />
+        <view class="hint">清空名称可恢复自动命名</view>
+        <text class="label">备注</text>
+        <textarea class="textarea" value="{{remarkDraft}}" maxlength="2000" bindinput="changeRemark" placeholder="记录会议背景、参与人或需要跟进的事…" />
+        <view class="row hint"><text>仅保存在本机，不发送给 AI</text><text>{{remarkDraft.length}} / 2000</text></view>
+        <view class="btn-row">
+          <button class="btn" disabled="{{saving}}" bindtap="cancelInfo">取消</button>
+          <button class="btn btn-accent" loading="{{saving}}" disabled="{{saving}}" bindtap="saveInfo">保存</button>
+        </view>
+      </view>
+      <view wx:else data-id="{{item.id}}" bindtap="openDetail">
+        <view class="row">
+          <view class="note-title">{{item.title}}</view>
+          <text class="link edit-info" data-id="{{item.id}}" catchtap="editInfo">编辑</text>
+        </view>
+        <view wx:if="{{item.remark}}" class="remark-preview">{{item.remark}}</view>
+        <view class="meta">{{item.timeText}} · {{item.durationText}}</view>
+      </view>
+    </view>
+  </view>
+  <button class="btn" wx:if="{{notes.length < total}}" bindtap="onReachBottom">加载更多</button>
+  <view class="dock">
+    <button class="btn btn-record" hover-class="btn-hover" bindtap="startRecord">开始录音</button>
+  </view>
+</view>

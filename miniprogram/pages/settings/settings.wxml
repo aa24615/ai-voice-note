@@ -1,0 +1,96 @@
+<view class="page">
+  <view class="section-title">服务器</view>
+  <input
+    class="input"
+    data-field="serverInput"
+    value="{{serverInput}}"
+    bindinput="onField"
+    maxlength="300"
+    placeholder="AI声记服务器地址"
+    placeholder-style="color:#6B645B"
+  />
+  <view wx:if="{{warning}}" class="warn">{{warning}}</view>
+  <button class="btn btn-ghost" hover-class="btn-hover" bindtap="restoreOfficial">恢复官方地址</button>
+
+  <view class="section">
+    <view class="section-title">AI 总结接口 · 支持多个 OpenAI 兼容接口</view>
+    <view wx:for="{{profileRows}}" wx:key="id" data-index="{{index}}" bindtap="selectProfile"
+      class="profile-item row {{profileIndex === index ? 'editing' : ''}}" role="button">
+      <view class="profile-text">
+        <view>{{item.name}}<text wx:if="{{index === 0}}" class="default-tag">默认接口</text></view>
+        <view class="hint">✓ {{item.models}}</view>
+      </view>
+      <text class="profile-action">{{profileIndex === index ? '编辑中' : '编辑'}}</text>
+    </view>
+    <button class="btn" bindtap="addProfile">＋ 新增接口</button>
+    <view class="btn-row">
+      <button class="btn" disabled="{{profileIndex === 0}}" bindtap="makeDefault">{{profileIndex === 0 ? '当前默认接口' : '设为默认'}}</button>
+      <button class="btn btn-danger" disabled="{{profileRows.length === 1}}" bindtap="removeProfile">删除接口</button>
+    </view>
+    <view class="hint">修改后请点「保存设置」。每次总结只会发送给选中的接口。</view>
+    <text class="label">接口名称</text>
+    <input class="input" data-field="profileName" value="{{profileName}}" bindinput="onField" maxlength="60" />
+    <text class="label">接口地址</text>
+    <input class="input" data-field="baseUrl" value="{{baseUrl}}" bindinput="onField" maxlength="300" placeholder="https://api.openai.com/v1" placeholder-style="color:#6B645B" />
+    <text class="label">API Key</text>
+    <input class="input" password data-field="apiKey" value="{{apiKey}}" bindinput="onField" maxlength="512" placeholder="只发给上面的接口" placeholder-style="color:#6B645B" />
+    <text class="label">默认模型</text>
+    <view class="row model-row">
+      <input class="input" data-field="model" value="{{model}}" bindinput="onField" maxlength="-1" placeholder="填写模型 ID，如 gpt-4o-mini" />
+      <button wx:if="{{modelRows.length}}" class="model-delete" data-index="0" bindtap="removeModel">移除</button>
+    </view>
+    <view wx:for="{{modelRows}}" wx:key="slot" class="row model-row">
+      <input class="input" data-index="{{index}}" value="{{item.name}}" bindinput="editModel" maxlength="-1" placeholder="填写模型 ID" />
+      <button data-index="{{index + 1}}" bindtap="defaultModel">设为默认</button>
+      <button class="model-delete" data-index="{{index + 1}}" bindtap="removeModel">移除</button>
+    </view>
+    <button class="btn" bindtap="addModel">＋ 添加模型</button>
+    <text class="label">温度</text>
+    <input class="input" data-field="temperature" value="{{temperature}}" bindinput="onField" maxlength="8" placeholder="0.3" placeholder-style="color:#6B645B" />
+    <text class="label">总结提示词（所有接口共用）</text>
+    <textarea class="textarea" data-field="systemPrompt" value="{{systemPrompt}}" bindinput="onField" maxlength="20000" />
+    <button class="btn" hover-class="btn-hover" bindtap="restorePrompt">恢复默认提示词</button>
+    <button class="btn btn-accent" hover-class="btn-hover" bindtap="onSave">保存设置</button>
+  </view>
+
+  <view class="section">
+    <view class="section-title">账号</view>
+    <block wx:if="{{loggedIn}}">
+      <view class="meta">当前用户 {{sessionUsername}}</view>
+      <button class="btn" hover-class="btn-hover" bindtap="onLogout">退出登录</button>
+    </block>
+    <block wx:else>
+      <view class="hint">登录后可同步 AI 接口和提示词。录音和笔记只保存在本机。</view>
+      <view class="btn-row">
+        <button class="btn btn-accent" hover-class="btn-hover" bindtap="onLogin">登录</button>
+        <button class="btn" hover-class="btn-hover" bindtap="onRegister">注册</button>
+      </view>
+    </block>
+    <view class="status">同步状态：{{syncStatus}}</view>
+    <view class="btn-row">
+      <button class="btn" hover-class="btn-hover" bindtap="onUpload">上传配置</button>
+      <button class="btn" hover-class="btn-hover" bindtap="onDownload">下载配置</button>
+    </view>
+  </view>
+
+  <view class="about">{{about}}</view>
+
+  <view class="mask" wx:if="{{conflictVisible}}">
+    <view class="dialog">
+      <view class="dialog-title">{{conflictTitle}}</view>
+      <view class="dialog-body">{{conflictBody}}</view>
+      <button class="btn btn-accent" hover-class="btn-hover" bindtap="useCloud">{{chooseCloud}}</button>
+      <button class="btn" hover-class="btn-hover" bindtap="useLocal">{{chooseLocal}}</button>
+    </view>
+  </view>
+
+  <view class="mask mask-top" wx:if="{{passwordVisible}}">
+    <view class="dialog">
+      <view class="dialog-title">{{passwordTitle}}</view>
+      <view class="dialog-body">{{passwordHint}}</view>
+      <input class="input" password data-field="passwordDraft" value="{{passwordDraft}}" bindinput="onField" maxlength="128" />
+      <button class="btn btn-accent" hover-class="btn-hover" bindtap="confirmPassword">确定</button>
+      <button class="btn" hover-class="btn-hover" bindtap="cancelPassword">取消</button>
+    </view>
+  </view>
+</view>

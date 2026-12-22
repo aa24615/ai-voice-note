@@ -1,0 +1,36 @@
+page {
+  background: #F6F4EF;
+}
+.filters { margin-top: 16px; }
+.filters .input { height: 44px; }
+.filters .row { justify-content: flex-start; gap: 12px; }
+.period, .reset { padding: 10px 0; color: #0F6E56; font-size: 15px; }
+.reset { margin-left: auto; }
+.dates { color: #6B645B; font-size: 14px; }
+.dates picker { flex: 1; }
+.date {
+  background: #fff;
+  border: 1px solid #E6E1D6;
+  border-radius: 10px;
+  text-align: center;
+  color: #1C1915;
+  padding: 9px 0;
+}
+.note-title, .remark-preview {
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.edit-info {
+  flex-shrink: 0;
+  padding: 10px 4px 10px 14px;
+  margin: -8px 0;
+  font-size: 14px;
+}
+.remark-preview {
+  color: #6B645B;
+  font-size: 14px;
+  margin: 6px 0;
+}

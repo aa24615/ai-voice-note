@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 204" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="reel">
+      <circle r="19" fill="#fff8de" stroke="#193f36" stroke-width="2.5"/>
+      <circle r="11" fill="#193f36"/>
+      <path d="M0-11v4M0 11V7M9.5 5.5 6 3.5M-9.5-5.5-6-3.5M-9.5 5.5-6 3.5M9.5-5.5 6-3.5" stroke="#fff8de" stroke-width="3.4"/>
+    </g>
+    <g id="waves" stroke="#72b79b" stroke-width="4">
+      <path d="M9 103v2M18 98v12M27 89v30M36 96v16M45 79v50M54 90v28M63 99v10M72 101v6"/>
+    </g>
+    <path id="star" d="M0-11Q1.5-1.5 10 0 1.5 1.5 0 11-1.5 1.5-10 0-1.5-1.5 0-11" fill="#fbb858" stroke="#254d3e" stroke-width="1.6"/>
+  </defs>
+  <ellipse cx="179" cy="182" rx="89" ry="6" fill="#e4ede6"/>
+  <use href="#waves"/><use href="#waves" transform="translate(360) scale(-1 1)"/>
+  <use href="#star" x="72" y="52"/><use href="#star" transform="translate(307 146) scale(.7)"/>
+  <path d="M276 35l7-14m3 24 15-7" stroke="#e66443" stroke-width="4"/>
+  <circle cx="57" cy="151" r="3" fill="#e66443"/>
+  <g transform="rotate(-7 180 108)" stroke="#173f35" stroke-width="3">
+    <rect x="112" y="34" width="30" height="20" rx="5" fill="#f76b49"/>
+    <path d="M163 50V40h24v10m5 0V40h24v10m5 0V40h24v10" fill="#fffae8"/>
+    <rect x="94" y="50" width="176" height="123" rx="19" fill="#24775d"/>
+    <rect x="90" y="46" width="176" height="121" rx="18" fill="#9adaba"/>
+    <path d="M99 67q0-13 13-13h124" stroke="#d9f6da"/>
+    <rect x="105" y="65" width="146" height="71" rx="11" fill="#fff7df"/>
+    <path d="M107 83h142" stroke="#f57a56" stroke-width="7" stroke-linecap="butt"/>
+    <rect x="118" y="85" width="120" height="38" rx="19" fill="#265d4e"/>
+    <rect x="160" y="97" width="36" height="14" rx="4" fill="#94cdb0" stroke-width="2"/>
+    <path d="M170 99v10m8-10v10m8-10v10" stroke-width="1.7"/>
+    <use href="#reel" x="139" y="104"/><use href="#reel" x="217" y="104"/>
+    <circle cx="118" cy="151" r="6" fill="#f66642" stroke-width="2.4"/>
+    <path d="M137 151h19m42-4v8m8-8v8m8-8v8m8-8v8m8-8v8m8-8v8"/>
+  </g>
+</svg>

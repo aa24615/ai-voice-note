@@ -1,0 +1,14 @@
+{
+  "name": "AI声记",
+  "slogan": "让每一句讨论，都转化为行动。",
+  "bg": "#F6F4EF",
+  "ink": "#1C1915",
+  "muted": "#6B645B",
+  "line": "#E6E1D6",
+  "card": "#FFFFFF",
+  "accent": "#0F6E56",
+  "accentInk": "#FFFFFF",
+  "record": "#C2412D",
+  "danger": "#9F2D2D",
+  "radius": 16
+}

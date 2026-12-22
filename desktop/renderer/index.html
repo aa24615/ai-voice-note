@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self' blob:; img-src 'self' data:;">
+  <title>AI声记</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <aside>
+      <header class="brand"><img src="mark.svg" alt="">AI声记</header>
+      <label class="search" data-icon="search">
+        <input type="search" id="search" placeholder="搜索录音名称" aria-label="搜索录音名称" spellcheck="false">
+        <kbd data-key="F"></kbd>
+      </label>
+      <div class="filters">
+        <span data-icon="text">
+          <select id="search-scope" aria-label="搜索范围">
+            <option value="title">名称</option>
+            <option value="full">全文</option>
+          </select>
+        </span>
+        <span data-icon="calendar">
+          <select id="record-period" aria-label="录音时间"></select>
+        </span>
+      </div>
+      <div id="date-range" hidden>
+        <label>从<input type="date" id="date-start" aria-label="开始日期"></label>
+        <label>至<input type="date" id="date-end" aria-label="结束日期"></label>
+        <p id="range-error" role="alert" hidden></p>
+      </div>
+      <div class="list-label">
+        <span id="list-title">全部录音</span>
+        <span id="count" aria-live="polite"></span>
+        <button id="filter-reset" hidden>重置</button>
+      </div>
+      <div id="note-list"></div>
+      <div class="side-footer">
+        <button id="record-toggle" class="record" data-icon="mic" hidden>开始录音<kbd data-key="R"></kbd></button>
+        <button id="open-settings" data-icon="gear">设置<kbd data-key=","></kbd></button>
+      </div>
+    </aside>
+    <main>
+      <header class="toolbar">
+        <span id="page-label" data-icon="wave">录音</span>
+        <button id="open-folder" data-icon="folder">录音目录</button>
+      </header>
+      <section id="view-placeholder" class="center">
+        <img class="illustration" src="recorder.svg" alt="">
+        <h1>让每一句讨论，都转化为行动。</h1>
+        <p>录音自动转成文字，随时回听、编辑和生成总结。</p>
+        <button id="start-record" class="record large" data-icon="mic">开始录音<kbd data-key="R"></kbd></button>
+        <small data-icon="lock">音频只保存在这台设备</small>
+      </section>
+      <section id="view-record" class="center" hidden>
+        <div id="record-status" role="status"></div>
+        <div id="record-timer">00:00</div>
+        <canvas id="live-wave" width="960" height="200" aria-label="实时音量"></canvas>
+        <div class="actions">
+          <button id="pause-record" class="secondary large" data-icon="pause">暂停</button>
+          <button id="stop-record" class="record large" data-icon="stop">停止并保存</button>
+        </div>
+        <small data-icon="lock">保存后自动在本机转写</small>
+      </section>
+      <section id="view-detail" hidden>
+        <h1 id="detail-title"></h1>
+        <div class="meta">
+          <span id="detail-meta"></span>
+          <button id="edit-note" data-icon="edit">编辑</button>
+          <button id="file-info" data-icon="info" aria-expanded="false">文件信息</button>
+          <button id="delete-note" title="删除录音" aria-label="删除录音" data-icon="trash"></button>
+        </div>
+        <div id="detail-remark" hidden></div>
+        <div id="file-panel" class="file" hidden>
+          <strong id="file-format"></strong>
+          <div id="file-path" class="path"></div>
+          <div class="actions">
+            <button class="secondary" data-icon="folder" id="reveal"></button>
+            <button data-icon="copy" id="copy-path">复制路径</button>
+          </div>
+        </div>
+        <audio id="player"></audio>
+        <div class="playback">
+          <button id="play" class="primary" aria-label="播放" data-icon="play"></button>
+          <div id="track">
+            <canvas id="waveform" width="1200" height="104"></canvas>
+            <input id="seek" type="range" value="0" min="0" step="any" aria-label="播放进度">
+          </div>
+          <span id="elapsed"></span>
+          <button id="speed" title="切换播放速度">1×</button>
+        </div>
+        <div class="row summary-choice">
+          <label for="summary-profile">本次总结</label>
+          <select id="summary-profile" disabled></select>
+          <button id="manage-profiles" data-icon="gear">管理接口</button>
+        </div>
+        <div class="tabs">
+          <button id="text-tab" data-icon="note">转写原文</button>
+          <button id="summary-tab" data-icon="spark">智能总结</button>
+          <button id="copy-content" data-icon="copy">复制</button>
+        </div>
+        <div class="editor" id="text-pane">
+          <textarea id="transcript" aria-label="转写原文" placeholder="等待识别时，也可以在这里输入或粘贴文字…" spellcheck="false"></textarea>
+          <div id="transcript-status" role="status"></div>
+          <div class="actions">
+            <button id="retranscribe" data-icon="retry">重新转写</button>
+            <button id="save-transcript" class="secondary">保存转写</button>
+            <button id="generate-summary" class="primary" data-icon="spark">生成总结</button>
+          </div>
+        </div>
+        <div class="editor" id="summary-pane" hidden>
+          <div id="summary"></div>
+          <div id="summary-status" role="status"></div>
+          <div class="actions">
+            <button id="summary-settings" data-icon="gear">总结设置</button>
+            <button id="regenerate" class="primary" data-icon="spark">生成总结</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="action-status" role="status"></div>
+  <dialog id="info-dialog" aria-labelledby="info-heading">
+    <form id="info-form">
+      <h3 id="info-heading">编辑录音</h3>
+      <label>名称<input id="info-title" maxlength="120" placeholder="自动命名" autocomplete="off"></label>
+      <p>清空名称可恢复自动命名。</p>
+      <label>备注<textarea id="info-remark" rows="5" maxlength="2000" placeholder="记录会议背景、参与人或需要跟进的事…"></textarea></label>
+      <div class="row"><p>仅保存在本机，不发送给 AI</p><p id="remark-count"></p></div>
+      <p id="info-error" role="alert"></p>
+      <div class="actions">
+        <button id="info-cancel" type="button" class="secondary">取消</button>
+        <button id="info-save" type="submit" class="primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="message-dialog">
+    <p id="message-text"></p>
+    <div class="actions"><button id="message-ok" class="primary">知道了</button></div>
+  </dialog>
+  <script src="ui.js"></script>
+  <script src="pcm.js"></script>
+  <script src="player.js"></script>
+  <script src="../lib/recording-filter.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

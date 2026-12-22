@@ -1,0 +1,9 @@
+<view class="page">
+  <view class="clock">{{elapsedText}}</view>
+  <view class="remain">剩余 {{remainText}}</view>
+  <view wx:if="{{partial}}" class="partial">{{partial}}</view>
+  <view wx:if="{{hint}}" class="hint section">{{hint}}</view>
+  <view class="record-wrap">
+    <button class="big" hover-class="btn-hover" bindtap="toggle">{{saving ? '正在保存' : (recording ? '停止' : '开始录音')}}</button>
+  </view>
+</view>

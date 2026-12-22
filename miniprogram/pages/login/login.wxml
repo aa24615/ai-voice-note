@@ -1,0 +1,17 @@
+<view class="page auth">
+  <view class="brand">登录 AI声记</view>
+  <view class="hint">登录后可同步 AI 接口和提示词。</view>
+  <view class="card">
+    <form bindsubmit="submit">
+      <text class="label">用户名</text>
+      <input class="input" name="username" value="{{username}}" maxlength="-1" placeholder="3–32 位字母、数字或下划线" disabled="{{busy}}" />
+      <text class="label">密码</text>
+      <input class="input" name="password" password maxlength="-1" placeholder="8–128 个字符" disabled="{{busy}}" />
+      <view wx:if="{{error}}" class="error">{{error}}</view>
+      <view class="hint">服务器：{{serverInput}}</view>
+      <view wx:if="{{warning}}" class="warn">{{warning}}</view>
+      <button class="btn btn-accent" form-type="submit" loading="{{busy}}" disabled="{{busy}}">登录</button>
+    </form>
+    <button class="btn btn-ghost" bindtap="switchPage" disabled="{{busy}}">还没有账号？去注册</button>
+  </view>
+</view>

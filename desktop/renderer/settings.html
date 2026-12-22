@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self' blob:; img-src 'self' data:;">
+  <title>AI声记设置</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="preferences">
+    <aside>
+      <header class="brand"><img src="mark.svg" alt="">设置</header>
+      <nav>
+        <button data-section="storage" data-icon="folder">录音与存储</button>
+        <button data-section="speech" data-icon="wave">语音转写</button>
+        <button data-section="summary" data-icon="spark">智能总结</button>
+        <button data-section="account" data-icon="user">账号与同步</button>
+        <button data-section="server" data-icon="server">服务器</button>
+        <button data-section="about" data-icon="info">关于AI声记</button>
+      </nav>
+    </aside>
+    <main>
+      <header class="toolbar"><h2 id="section-title"></h2></header>
+      <section id="storage">
+        <h3>录音保存位置</h3>
+        <div class="card">
+          <div class="path" id="directory"></div>
+          <div class="actions">
+            <button id="open-folder" class="primary" data-icon="folder">打开文件夹</button>
+            <button id="copy-folder" class="secondary" data-icon="copy">复制路径</button>
+          </div>
+        </div>
+        <p>在录音详情中打开「文件信息」，可以直接定位每条录音。移动或改名后，应用将无法找到原文件。</p>
+        <h3>录音格式</h3>
+        <div class="card">
+          <div class="row">音频格式<strong>WAV · 16 位 PCM</strong></div>
+          <div class="row">采样率<strong>16,000 Hz</strong></div>
+          <div class="row">声道<strong>单声道</strong></div>
+          <div class="row">开始或停止录音<kbd data-key="R"></kbd></div>
+        </div>
+      </section>
+      <section id="speech" hidden>
+        <h3>多人对话</h3>
+        <div class="card">
+          <p id="dialogue-active" role="status"></p>
+          <label>推荐组合<select id="dialogue-plan"></select></label>
+          <div class="pair">
+            <label>下载源<select id="dialogue-source"></select></label>
+            <label>说话人数<select id="dialogue-count"></select></label>
+          </div>
+          <p>录音在本机处理，按首次发言顺序标为 A、B、C。多人同时发言时可能分错，可在转写中修改。切换后，已有录音需重新转写。</p>
+          <progress hidden id="dialogue-progress" max="100"></progress>
+          <div class="actions">
+            <button class="primary" id="dialogue-apply" disabled>下载并启用</button>
+            <button class="secondary" id="dialogue-off" hidden>切回普通转写</button>
+          </div>
+        </div>
+        <h3>普通转写 · Whisper</h3>
+        <div class="card">
+          <label>模型标识<input id="stt-model" spellcheck="false" placeholder="Xenova/whisper-small"></label>
+          <p>首次转写时会下载模型。留空使用 Xenova/whisper-small，模型选择仅保存在本机。</p>
+          <button id="save-stt" class="primary">保存模型</button>
+        </div>
+        <h3>转写说明</h3>
+        <p>停止录音后自动转写。普通转写需要 Node.js 24。如果模型下载失败，录音仍会保留，可以稍后重新转写，或手动输入文字。</p>
+      </section>
+      <section id="summary" hidden>
+        <div class="row profile-heading">
+          <h3>AI 接口 <span id="profile-count"></span></h3>
+          <button id="profile-new" class="primary" disabled>＋ 新增接口</button>
+        </div>
+        <p>每条 OpenAI 兼容接口可添加多个模型，勾选项为默认模型。</p>
+        <div id="profile-list" role="list" aria-label="AI 接口列表"></div>
+        <template id="profile-template">
+          <article class="profile-card" role="listitem">
+            <div class="profile-head">
+              <strong></strong><span class="badge">默认接口</span>
+              <button class="make-default">设为默认</button>
+              <button class="edit-profile">编辑</button>
+              <button class="remove-profile">删除</button>
+            </div>
+            <div class="profile-host"></div>
+            <div class="model-tags"></div>
+          </article>
+        </template>
+        <h3>总结提示词</h3>
+        <label>所有接口和模型共用<textarea id="system-prompt" rows="5"></textarea></label>
+        <div class="actions">
+          <button id="save-settings" class="primary">保存提示词</button>
+          <button id="restore-prompt" class="secondary">恢复默认提示词</button>
+        </div>
+      </section>
+      <section id="account" hidden>
+        <div class="row"><h3>账号</h3><span id="sync-status"></span></div>
+        <div class="card">
+          <div class="row" id="signed-in" hidden>
+            <strong id="account-name"></strong>
+            <button id="logout" class="secondary">退出登录</button>
+          </div>
+          <div id="account-entry">
+            <p>使用 AI声记账号，在多台设备之间同步配置。</p>
+            <div class="actions">
+              <button id="login" class="primary">登录</button>
+              <button id="register" class="secondary">注册</button>
+            </div>
+          </div>
+        </div>
+        <h3>加密同步</h3>
+        <p>登录后可同步总结接口和提示词。录音、笔记和语音模型不会同步。</p>
+        <div class="actions">
+          <button id="upload-config" class="secondary">上传配置</button>
+          <button id="download-config" class="secondary">下载配置</button>
+        </div>
+      </section>
+      <section id="server" hidden>
+        <h3>账号与同步服务器</h3>
+        <div class="card">
+          <label>服务器地址<input id="server-url" type="url" autocomplete="off" spellcheck="false"></label>
+          <p id="insecure-warning" class="warning" hidden></p>
+          <div class="actions">
+            <button id="save-server" class="primary">保存地址</button>
+            <button id="restore-official" class="secondary">恢复官方地址</button>
+          </div>
+        </div>
+        <p>留空时使用安装包内的官方地址。自托管时请填写服务器根地址，无需添加 /api。</p>
+      </section>
+      <section id="about" hidden>
+        <img src="mark.svg" width="80" alt="">
+        <h1>AI声记</h1>
+        <p class="slogan">让每一句讨论，都转化为行动。</p>
+        <p id="version"></p>
+        <p>录音和笔记只保存在本机。生成总结时，文字会发往你填写的接口。配置同步经过加密，AI声记服务器看不到 API Key。</p>
+      </section>
+    </main>
+  </div>
+  <main id="auth" hidden>
+    <header class="toolbar"><button id="auth-back">‹ 返回设置</button></header>
+    <div class="card">
+      <form id="login-page" hidden>
+        <h1><img src="mark.svg" alt="">登录 AI声记</h1>
+        <p>登录后可同步 AI 接口和提示词。</p>
+        <label>用户名<input name="username" autocomplete="username" spellcheck="false" required></label>
+        <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">登录</button>
+        <button class="switch" type="button">还没有账号？去注册</button>
+      </form>
+      <form id="register-page" hidden>
+        <h1><img src="mark.svg" alt="">创建 AI声记账号</h1>
+        <p>注册成功后会自动登录并同步配置。</p>
+        <label>用户名<input name="username" autocomplete="username" spellcheck="false" placeholder="3–32 位字母、数字或下划线" required></label>
+        <label>密码<input name="password" type="password" autocomplete="new-password" placeholder="8–128 个字符" required></label>
+        <label>确认密码<input name="confirmPassword" type="password" autocomplete="new-password" placeholder="再输入一次密码" required></label>
+        <button class="primary" type="submit">注册</button>
+        <button class="switch" type="button">已有账号？去登录</button>
+      </form>
+      <p id="auth-error" class="warning" role="alert"></p>
+      <p id="auth-server"></p>
+      <p id="auth-warning" class="warning"></p>
+    </div>
+  </main>
+  <div id="action-status" role="status"></div>
+  <dialog id="profile-dialog" aria-labelledby="profile-title">
+    <form id="profile-form">
+      <h2 id="profile-title"></h2>
+      <div class="profile-body">
+        <div class="pair">
+          <label>接口名称<input id="profile-name" maxlength="60" placeholder="例如 公司内网" required></label>
+          <label>温度<input id="temperature" type="number" step="any" placeholder="0.3"></label>
+        </div>
+        <label>接口地址<input id="base-url" type="url" spellcheck="false" placeholder="https://api.openai.com/v1" required></label>
+        <label>API Key<input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="仅用于这条接口"></label>
+        <div class="row"><strong>模型列表</strong><button id="model-add" type="button">＋ 添加模型</button></div>
+        <div id="model-list"></div>
+        <template id="model-template">
+          <div class="model-row">
+            <input name="model" required spellcheck="false" placeholder="填写模型 ID，如 gpt-4o-mini">
+            <button type="button" class="model-default"></button>
+            <button type="button" class="model-remove" title="移除模型">移除</button>
+          </div>
+        </template>
+      </div>
+      <footer class="actions">
+        <button id="profile-cancel" type="button" class="secondary">取消</button>
+        <button id="profile-save" type="submit" class="primary">保存接口</button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="conflict-dialog">
+    <h3>云端配置已更新</h3>
+    <p>另一台设备刚刚同步过配置。</p>
+    <div class="actions">
+      <button type="button" id="use-remote" class="primary">使用云端</button>
+      <button type="button" id="use-local" class="secondary">用本机覆盖</button>
+    </div>
+  </dialog>
+
+  <dialog id="password-dialog">
+    <h3>需要当前密码</h3>
+    <p>请输入当前密码。密码只用来加密配置，不会发给总结接口。</p>
+    <input id="password-again" type="password" autocomplete="current-password">
+    <div class="actions">
+      <button type="button" id="password-cancel" class="secondary">取消</button>
+      <button type="button" id="password-ok" class="primary">确定</button>
+    </div>
+  </dialog>
+
+  <dialog id="message-dialog">
+    <p id="message-text"></p>
+    <div class="actions">
+      <button type="button" id="message-ok" class="primary">知道了</button>
+    </div>
+  </dialog>
+
+  <script src="ui.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

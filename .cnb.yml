@@ -1,0 +1,297 @@
+# AI声记 CI。三条打包流水线互不影响，各自递增版本、打标签并上传 Release。
+# - web_trigger_release_android：签名 APK
+# - web_trigger_release_desktop：Windows 安装包。macOS dmg 只能在 Mac 上执行 npm run dist:mac
+# - web_trigger_release_miniprogram：小程序源码压缩包
+# 按钮在 .cnb/web_trigger.yml。正式标签只从 main 打出。
+
+"main":
+  push:
+    - name: check
+      docker:
+        image: node:24-bookworm
+      stages:
+        - name: contract-server-miniprogram
+          script: |
+            set -eu
+            node --test shared/contract.test.js scripts/official-files.test.js scripts/apply-client-version.test.mjs
+            sh scripts/test-next-version.sh
+            npm --prefix server test
+            node --test miniprogram/test/*.test.js
+    - name: android-check
+      docker:
+        image: mobiledevops/android-sdk-image:36.1.0
+        volumes:
+          /root/.gradle:cow
+      stages:
+        - name: unit-test
+          script: |
+            set -eu
+            export GRADLE_USER_HOME=/root/.gradle
+            cd android
+            chmod +x ./gradlew
+            attempt=1
+            while true; do
+              if ./gradlew testDebugUnitTest --no-daemon; then
+                break
+              fi
+              if [ "$attempt" -ge 3 ]; then
+                echo "ERROR: Gradle 连续 3 次失败"
+                exit 1
+              fi
+              echo "Gradle 失败，30 秒后重试（第 ${attempt} 次）"
+              attempt=$((attempt + 1))
+              sleep 30
+            done
+
+  web_trigger_release_android:
+    - name: release-android
+      lock:
+        key: tingji-android-release
+        wait: true
+        expires: 7200
+        timeout: 7200
+      docker:
+        image: mobiledevops/android-sdk-image:36.1.0
+        volumes:
+          /root/.gradle:cow
+      stages:
+        - name: verify-tests
+          image: node:24-bookworm
+          script: |
+            set -eu
+            node --test shared/contract.test.js scripts/official-files.test.js scripts/apply-client-version.test.mjs
+            sh scripts/test-next-version.sh
+        - name: prepare-version
+          image: node:24-bookworm
+          script: |
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y git
+            sh scripts/prepare-client-release.sh android
+        - name: read-planned-version
+          type: cnb:read-file
+          options:
+            filePath: release-plan.json
+          exports:
+            version: VERSION
+            versionCode: VERSION_CODE
+        - name: write-official-server
+          image: node:24-bookworm
+          script: |
+            set -eu
+            if [ -n "${official_server:-}" ]; then
+              node scripts/set-official-server.mjs "$official_server" android
+              echo "本次 Android 安装包的官方服务器地址已写入工作区，不会提交进仓库"
+            else
+              echo "未填写官方服务器地址，安装包使用仓库里的现有地址"
+            fi
+        - name: build-signed-apk
+          script: |
+            set -eu
+            export GRADLE_USER_HOME=/root/.gradle
+            test -s android/signing/tingji-release.jks || { echo "ERROR: 缺少 android/signing/tingji-release.jks"; exit 1; }
+            test -s android/signing/keystore.properties || { echo "ERROR: 缺少 android/signing/keystore.properties"; exit 1; }
+            for key in storeFile storePassword keyAlias keyPassword; do
+              grep -Eq "^${key}=.+" android/signing/keystore.properties || {
+                echo "ERROR: signing/keystore.properties 缺少非空字段 ${key}"
+                exit 1
+              }
+            done
+            STORE_PASSWORD="$(sed -n 's/^storePassword=//p' android/signing/keystore.properties)"
+            KEY_ALIAS="$(sed -n 's/^keyAlias=//p' android/signing/keystore.properties)"
+            keytool -list -keystore android/signing/tingji-release.jks -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+            cd android
+            chmod +x ./gradlew
+            attempt=1
+            while true; do
+              if ./gradlew testDebugUnitTest assembleRelease --no-daemon; then
+                break
+              fi
+              if [ "$attempt" -ge 3 ]; then
+                echo "ERROR: Gradle 连续 3 次失败"
+                exit 1
+              fi
+              echo "Gradle 失败，30 秒后重试（第 ${attempt} 次）"
+              attempt=$((attempt + 1))
+              sleep 30
+            done
+            APP_VERSION="$(sed -n 's/^VERSION_NAME=//p' version.properties)"
+            APP_CODE="$(sed -n 's/^VERSION_CODE=//p' version.properties)"
+            test "$APP_VERSION" = "$VERSION"
+            test "$APP_CODE" = "$VERSION_CODE"
+            SRC_APK="./app/build/outputs/apk/release/app-release.apk"
+            test -f "$SRC_APK" || { echo "ERROR: 没有生成已签名的 app-release.apk"; exit 1; }
+            mkdir -p ./app/build/outputs/distribution
+            cp "$SRC_APK" "./app/build/outputs/distribution/AI声记-v${APP_VERSION}-${APP_CODE}.apk"
+        - name: verify-apk
+          script: |
+            set -eu
+            APK="android/app/build/outputs/distribution/AI声记-v${VERSION}-${VERSION_CODE}.apk"
+            APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -type f -name apksigner | sort | tail -n 1)"
+            test -n "$APKSIGNER"
+            "$APKSIGNER" verify "$APK"
+            ls -lh "$APK"
+        - name: upload-artifact
+          uses: cnb.cool/cnb/plugins/cnbcool/upload-artifact@v1
+          with:
+            path: ./android/app/build/outputs/distribution/AI声记-v${VERSION}-${VERSION_CODE}.apk
+            name: AI声记-android-${VERSION}.apk
+        - name: commit-and-tag
+          script: sh scripts/publish-client-release.sh
+        - name: create-release
+          type: git:release
+          options:
+            tag: android-v$VERSION
+            title: "AI声记 Android v$VERSION"
+            descriptionFromFile: release-notes.md
+            latest: "true"
+        - name: upload-release-attachments
+          image: cnbcool/attachments:latest
+          settings:
+            type: UPLOAD
+            tag: android-v$VERSION
+            attachments:
+              - ./android/app/build/outputs/distribution/AI声记-v${VERSION}-${VERSION_CODE}.apk
+
+  web_trigger_release_desktop:
+    - name: release-desktop
+      lock:
+        key: tingji-desktop-release
+        wait: true
+        expires: 7200
+        timeout: 7200
+      docker:
+        image: node:24-bookworm
+      stages:
+        - name: prepare-version
+          script: |
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y git
+            sh scripts/prepare-client-release.sh desktop
+        - name: read-planned-version
+          type: cnb:read-file
+          options:
+            filePath: release-plan.json
+          exports:
+            version: VERSION
+        - name: test-and-build-windows
+          script: |
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y --no-install-recommends wine
+            cd desktop
+            # Linux 上交叉打包也要安装 Windows 对应的 sherpa-onnx 原生库。
+            npm ci --os=win32 --cpu=x64 --ignore-scripts --no-audit --no-fund
+            npm test
+            cd ..
+            if [ -n "${official_server:-}" ]; then
+              node scripts/set-official-server.mjs "$official_server" desktop
+              echo "本次桌面安装包的官方服务器地址已写入工作区，不会提交进仓库"
+            fi
+            cd desktop
+            export ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+            npx electron-builder --win --x64
+            test -s dist/win-unpacked/resources/app/node_modules/sherpa-onnx-win-x64/sherpa-onnx.node
+            test -f "dist/AI声记-desktop-${VERSION}-win-x64.exe"
+            ls -lh dist/*.exe
+        - name: upload-artifact
+          uses: cnb.cool/cnb/plugins/cnbcool/upload-artifact@v1
+          with:
+            path: ./desktop/dist/AI声记-desktop-${VERSION}-win-x64.exe
+            name: AI声记-desktop-${VERSION}.exe
+        - name: commit-and-tag
+          script: |
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y git
+            sh scripts/publish-client-release.sh
+        - name: create-release
+          type: git:release
+          options:
+            tag: desktop-v$VERSION
+            title: "AI声记桌面端 v$VERSION"
+            descriptionFromFile: release-notes.md
+            latest: "true"
+        - name: upload-release-attachments
+          image: cnbcool/attachments:latest
+          settings:
+            type: UPLOAD
+            tag: desktop-v$VERSION
+            attachments:
+              - ./desktop/dist/AI声记-desktop-${VERSION}-win-x64.exe
+
+  web_trigger_release_miniprogram:
+    - name: release-miniprogram
+      lock:
+        key: tingji-miniprogram-release
+        wait: true
+        expires: 3600
+        timeout: 3600
+      docker:
+        image: node:24-bookworm
+      stages:
+        - name: prepare-version
+          script: |
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y git
+            sh scripts/prepare-client-release.sh miniprogram
+        - name: read-planned-version
+          type: cnb:read-file
+          options:
+            filePath: release-plan.json
+          exports:
+            version: VERSION
+        - name: test-and-zip
+          script: |
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive
+            node --test miniprogram/test/*.test.js
+            find miniprogram -name '*.js' -exec node --check {} \;
+            if [ -n "${official_server:-}" ]; then
+              node scripts/set-official-server.mjs "$official_server" miniprogram
+              echo "本次小程序包的官方服务器地址已写入工作区，不会提交进仓库"
+            fi
+            apt-get update
+            apt-get install -y --no-install-recommends zip
+            mkdir -p miniprogram/dist
+            (
+              cd miniprogram
+              zip -r "dist/AI声记-miniprogram-v${VERSION}.zip" . \
+                -x 'dist/*' -x 'test/*' -x '*.md' -x '*/.DS_Store'
+            )
+            test -s "miniprogram/dist/AI声记-miniprogram-v${VERSION}.zip"
+            unzip -l "miniprogram/dist/AI声记-miniprogram-v${VERSION}.zip"
+        - name: upload-artifact
+          uses: cnb.cool/cnb/plugins/cnbcool/upload-artifact@v1
+          with:
+            path: ./miniprogram/dist/AI声记-miniprogram-v${VERSION}.zip
+            name: AI声记-miniprogram-${VERSION}.zip
+        - name: commit-and-tag
+          script: |
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y git
+            sh scripts/publish-client-release.sh
+        - name: create-release
+          type: git:release
+          options:
+            tag: miniprogram-v$VERSION
+            title: "AI声记小程序 v$VERSION"
+            descriptionFromFile: release-notes.md
+            latest: "true"
+        - name: upload-release-attachments
+          image: cnbcool/attachments:latest
+          settings:
+            type: UPLOAD
+            tag: miniprogram-v$VERSION
+            attachments:
+              - ./miniprogram/dist/AI声记-miniprogram-v${VERSION}.zip

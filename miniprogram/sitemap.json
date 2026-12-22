@@ -1,0 +1,9 @@
+{
+  "desc": "AI声记页面",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}

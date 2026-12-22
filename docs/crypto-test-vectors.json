@@ -1,0 +1,28 @@
+{
+  "iterations": 100000,
+  "dkLen": 32,
+  "hash": "SHA-256",
+  "aad": "tingji-sync-v1",
+  "saltPrefix": "tingji-sync-v1:",
+  "wire": "base64(iv[12] || ciphertext || tag[16])",
+  "cases": [
+    {
+      "username": "alice",
+      "password": "password123",
+      "saltUtf8": "tingji-sync-v1:alice",
+      "keyHex": "6cbc4c39403a13ff02c3a475bc409153f8861a9650bfe98a51102b02d108c1fa",
+      "plaintext": "{\"version\":1,\"note\":\"hello\"}",
+      "ivHex": "00112233445566778899aabb",
+      "payloadBase64": "ABEiM0RVZneImaq7KYAHLdJVa9FXdt205VTy+43GDSC4/cHWFJlBJvFrjYCPJp1gKVEm5WU/T4k="
+    },
+    {
+      "username": "小思",
+      "password": "听记密码123",
+      "saltUtf8": "tingji-sync-v1:小思",
+      "keyHex": "cd03e54ac1760d84cf360e8d22279edc80ce42c2a03aa812f77b1fb35be33122",
+      "plaintext": "{\"version\":1,\"note\":\"你好\"}",
+      "ivHex": "00112233445566778899aabb",
+      "payloadBase64": "ABEiM0RVZneImaq73LdWtZ1HZJncRB+f62GYOYgKvSxZTV3RS0V52ZGooPLrYbAww+xV+vQqptsR"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.zip binary
+shared/sync-crypto.js linguist-generated
+miniprogram/utils/sync-crypto.js linguist-generated
+desktop/lib/sync-crypto.js linguist-generated

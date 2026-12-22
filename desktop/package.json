@@ -1,0 +1,74 @@
+{
+  "name": "tingji-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI声记桌面端，Windows 与 macOS 共用",
+  "main": "main.js",
+  "author": "AI声记",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "sherpa-onnx-node": "2.0.4"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "app.tingji",
+    "productName": "AI声记",
+    "executableName": "AI声记",
+    "asar": false,
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!test{,/**}",
+      "!**/*.md",
+      "!dist{,/**}"
+    ],
+    "mac": {
+      "icon": "build/tingji.icns",
+      "artifactName": "AI声记-desktop-${version}-mac-${arch}.${ext}",
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity",
+      "executableName": "AI声记",
+      "identity": null,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "AI声记需要使用麦克风录制你的语音，录音只保存在本机。"
+      }
+    },
+    "dmg": {
+      "title": "AI声记"
+    },
+    "win": {
+      "artifactName": "AI声记-desktop-${version}-win-${arch}.${ext}",
+      "target": [
+        "nsis"
+      ],
+      "executableName": "AI声记"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "AI声记",
+      "uninstallDisplayName": "AI声记",
+      "installerLanguages": [
+        "zh_CN",
+        "en_US"
+      ]
+    }
+  }
+}

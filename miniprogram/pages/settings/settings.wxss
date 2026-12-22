@@ -1,0 +1,22 @@
+page {
+  background: #F6F4EF;
+}
+
+.profile-item {
+  padding: 12px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #E6E1D6;
+}
+
+.profile-item.editing { border-color: #0F6E56; }
+.profile-text { min-width: 0; word-break: break-all; }
+.profile-text .hint { margin-top: 5px; }
+.profile-action, .default-tag { flex: none; margin-left: 8px; font-size: 13px; color: #0F6E56; }
+.default-tag { padding: 3px 6px; border-radius: 6px; background: #dceee5; }
+.input { height: 46px; }
+.model-row { margin-top: 8px; }
+.model-row .input { flex: 1; min-width: 0; }
+.model-row button { flex: none; padding: 0 6px; font-size: 14px; color: #0F6E56; background: transparent; }
+.model-row .model-delete { color: #9F2D2D; }
