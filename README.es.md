@@ -1,4 +1,4 @@
-<p align="center"><a href="README.md">English</a>  ·  <a href="README.zh-CN.md">简体中文</a>  ·  <a href="README.zh-Hant.md">繁體中文</a>  ·  <a href="README.ja.md">日本語</a>  ·  <strong>Español</strong></p>
+<p align="center"><a href="README.md">简体中文</a>  ·  <a href="README.en.md">English</a>  ·  <a href="README.zh-Hant.md">繁體中文</a>  ·  <a href="README.ja.md">日本語</a>  ·  <strong>Español</strong></p>
 
 <p align="center">
   <img src="docs/brand.svg" width="100%" alt="AI声记 · AI Voice Note">

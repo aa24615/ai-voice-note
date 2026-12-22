@@ -1,30 +1,30 @@
-<p align="center"><strong>English</strong>  ·  <a href="README.zh-CN.md">简体中文</a>  ·  <a href="README.zh-Hant.md">繁體中文</a>  ·  <a href="README.ja.md">日本語</a>  ·  <a href="README.es.md">Español</a></p>
+<p align="center"><strong>简体中文</strong>  ·  <a href="README.en.md">English</a>  ·  <a href="README.zh-Hant.md">繁體中文</a>  ·  <a href="README.ja.md">日本語</a>  ·  <a href="README.es.md">Español</a></p>
 
 <p align="center">
   <img src="docs/brand.svg" width="100%" alt="AI声记 · AI Voice Note">
 </p>
 
-<h1 align="center">Turn every discussion into action.</h1>
+<h1 align="center">让每一句讨论，都转化为行动。</h1>
 
-<p align="center"><a href="https://github.com/aa24615/ai-voice-note/releases/latest"><strong>Download</strong></a>  ·  <a href="server/README.md"><strong>Self-host sync</strong></a>  ·  <a href="docs/PRIVACY.md"><strong>Privacy</strong></a>  ·  <a href="LICENSE"><strong>MIT license</strong></a></p>
+<p align="center"><a href="https://github.com/aa24615/ai-voice-note/releases/latest"><strong>下载安装包</strong></a>  ·  <a href="server/README.md"><strong>自建服务端</strong></a>  ·  <a href="docs/PRIVACY.md"><strong>数据与隐私</strong></a>  ·  <a href="LICENSE"><strong>MIT 许可</strong></a></p>
 
-**AI声记 (AI Voice Note)** is an open-source meeting notebook for macOS, Windows and Android. Record a conversation, identify speakers and check the transcript against the audio. When you want a summary, turn decisions into tasks with owners and deadlines.
+**AI声记** 是一款开源的会议录音笔记工具。用 Mac、Windows 或 Android 录音、区分发言人、校对原话，再按需整理出决定、负责人和截止时间。
 
-| Choose your setup | Where your data goes |
+| 你想怎么用 | 数据去哪里 |
 | --- | --- |
-| **No server required** | Skip sign-up and the API key. Once you download a speech model, you can record, import, transcribe, replay and search on your device. |
-| **Self-hosted sync** | Run the optional server with Docker or Node.js. Devices sync encrypted settings, including API keys and prompts. The sync server receives no recordings, transcripts or summaries. |
-| **Your AI or agent** | Connect a local model, an internal agent or a cloud provider. Choose from multiple endpoints and models. When you request a summary, the app sends the transcript and prompt directly to the selected endpoint. |
+| **无需服务端** | 不用注册，也不用填 API Key。下载语音模型后，录音、导入、转写、回听和搜索都在本机完成。 |
+| **自建同步服务** | 用 Docker 或 Node.js 部署到自己的服务器。跨设备同步加密后的接口配置、密钥和提示词，录音、转写和总结不上传到同步服务。 |
+| **自选 AI / Agent** | 可接入本机模型、内网 Agent 或云端服务，支持多个接口和模型。点击「生成总结」时，客户端把转写文字和提示词直接发给所选接口。 |
 
-> **For sensitive meetings**, transcribe on desktop or Android and skip summaries to keep the content on your device. For local summaries, use an on-device endpoint that never forwards requests. Cloud providers receive text.
+> **敏感会议怎么用？** 在桌面端或 Android 用本地模型转写，跳过总结，会议内容就留在本机。需要总结时，选用不会对外转发的本机接口。云端接口会收到文字。
 
-![Desktop view of a book fair meeting, with the waveform, venue change and two action items](docs/screenshots/summary.png)
+![AI声记桌面端显示春季书展筹备会的录音波形、场地调整决定和两项待办](docs/screenshots/summary.png)
 
-*The screenshots show the macOS app with fictional meeting data. The language links switch the documentation. The app interface is in Simplified Chinese.*
+*以下示例取自 macOS 客户端，使用虚构的书展会议数据。语言切换仅针对文档，应用界面为简体中文。*
 
-## Host your own settings sync
+## 自建服务端，跨设备同步 AI 配置
 
-Skip this step for a single device. To reuse AI settings on your computer and phone, run these commands from the repository root. Docker exposes the port on localhost and stores data in a named volume.
+只用一台设备可以跳过这一步。想在电脑和手机上复用同一套 AI 配置时，在仓库根目录运行以下命令。Docker 只向本机开放端口，数据保存在 Docker 卷中。
 
 ```bash
 docker build -t ai-voice-note-sync ./server
@@ -32,62 +32,62 @@ docker run -d --name ai-voice-note-sync -p 127.0.0.1:8787:8787 -v ai-voice-note-
 curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8787/health
 ```
 
-After the health check, enter `http://127.0.0.1:8787` in **Settings → Server** (设置 → 服务器) on the same computer. For multiple devices, put the service behind an HTTPS reverse proxy. Enter the same root URL without `/api` on each device, then register or sign in under **账号与同步**. You can also [run it with Node.js 24](server/README.md). The sync server neither hosts models nor proxies summary requests.
+健康检查通过后，在同一台电脑的「设置 → 服务器」填入 `http://127.0.0.1:8787`。跨设备使用时，先通过反向代理提供 HTTPS，再在各端填写同一个服务根地址（不加 `/api`），到「账号与同步」注册或登录。也可以[直接用 Node.js 24 部署](server/README.md)。同步服务不提供模型，也不会代发总结请求。
 
-## Import an existing recording
+## 导入已有录音
 
-Choose **Import recording** (导入录音) or drop a file onto the desktop window. Use **⌘O** on macOS or **Ctrl+O** on Windows. On Android, tap **导入录音** next to the record button. The app creates a local copy, names the note after the file and starts transcription. The original stays intact, even if you delete the note.
+桌面端点右上角「导入录音」，或直接把文件拖进窗口。Mac 可按 **⌘O**，Windows 可按 **Ctrl+O**。Android 在「开始录音」旁点「导入录音」。应用会在本机保存副本，用文件名创建笔记并自动转写。删除笔记不会删除原文件。
 
-Import one recording at a time, up to **60 minutes**. Desktop accepts MP3, WAV, M4A, AAC, FLAC, OGG, Opus and WebM up to 256 MiB. Codec support varies by device.
+每次导入一条，最长 **60 分钟**。桌面端支持 MP3、WAV、M4A、AAC、FLAC、OGG、Opus 和 WebM，最大 256 MiB，实际解码能力取决于设备。
 
-## Check a decision against the recording
+## 从一段讨论找到下一步
 
-“Are volunteers still arriving at nine?” In this book fair meeting, the team moves check-in to **8:30** but keeps the opening at **9:30**. Search for “春季书展” (Spring Book Fair), then drag the playhead to 00:34 and 00:58 to verify both times.
+「志愿者还是九点到吗？」在这场筹备会上，大家把集合时间改到了 **8:30**，书展仍在 **9:30** 开始。要核实这两个时间，先搜「春季书展」，再拖动波形回听 00:34 和 00:58 附近的发言。
 
-| Find the meeting | Check who said what |
+| 找到那场会议 | 核对是谁说的 |
 | --- | --- |
-| ![A title and date range narrow the list to three recordings](docs/screenshots/filter.png) | ![Editable transcript with timestamps and speakers A, B and C](docs/screenshots/transcript.png) |
-| Combine a date range with title or full-text search. Rename recordings or add private remarks. Remarks stay out of the summary request. | Replay a passage and correct names, numbers or speaker labels. Generating a summary saves your edits first. |
+| ![按春季书展和自定义日期筛出三条录音](docs/screenshots/filter.png) | ![发言人 A、B、C 的分段转写和时间戳](docs/screenshots/transcript.png) |
+| 按名称或全文搜索，叠加日期范围。可以改名、加备注，备注不会发送给总结接口。 | 按时间戳回听，直接修正人名、数字或发言人标签。点击「生成总结」会先保存当前编辑。 |
 
-## Transcribe locally, then choose where to summarize
+## 先转写，再按需总结
 
-On desktop and Android, open **Settings → Transcription → Multiple speakers** (设置 → 语音转写 → 多人对话). Select a model bundle and download source. Let the app estimate the speaker count or specify 2–10 people. Labels A, B and C follow the order of first appearance within one recording. Overlapping speech can lead to mistakes.
+**桌面端和 Android 在本机转写。** 在「设置 → 语音转写 → 多人对话」里选择模型组合、下载源和人数。人数不确定可选自动识别，已知时可指定 2 至 10 人。A、B、C 按首次发言顺序分配，只在当前录音内有效。多人抢话时请回听确认。
 
 <details>
-<summary>See the model and download options</summary>
+<summary>查看语音模型和下载源</summary>
 
-![Local transcription settings with the recommended Chinese model, ModelScope and GitHub, and three speakers](docs/screenshots/speakers.png)
+![多人对话设置，选择中文推荐组合、魔搭与 GitHub 下载源和三位说话人](docs/screenshots/speakers.png)
 
-The recommended Chinese bundle is about 104 MiB and the lighter option is about 93 MiB. Sources vary by [bundle](desktop/lib/dialogue-data/dialogue.json). The selection applies to new recordings. Copy any edits you want to keep before retranscribing an older recording.
+中文推荐组合约 104 MiB，轻量组合约 93 MiB。可用来源因组合而异，详见[模型清单](desktop/lib/dialogue-data/dialogue.json)。启用后新录音会使用该组合。重新转写旧录音会覆盖原文，请先保留需要的内容。
 
 </details>
 
-## Connect your own model or AI agent
+## 用自己的模型或 Agent 生成总结
 
-On desktop, open **Settings → AI summaries** (设置 → 智能总结). On Android, choose **设置 → AI 总结接口**. Add an OpenAI-compatible endpoint, enter its base URL and API key, then add one or more model IDs. Each endpoint has a default model. All endpoints share a summary prompt.
+在桌面端「设置 → 智能总结」或 Android「设置 → AI 总结接口」新增 OpenAI 兼容接口，填写地址和 API Key，再逐个添加模型 ID。每条接口可指定默认模型，所有接口共用总结提示词。
 
-If your team’s agent exposes `https://ai.example.com/v1/chat/completions`, enter `https://ai.example.com/v1` and the model ID your team provides. The app appends `/chat/completions`. Try a prompt like “List decisions, owners and deadlines in a table. Mark missing details as unconfirmed.”
+例如，团队 Agent 提供 `https://ai.example.com/v1/chat/completions` 时，接口地址只填 `https://ai.example.com/v1`，模型 ID 填团队提供的名称。应用会自动补上 `/chat/completions`。可以把共用提示词改成「按决定、负责人、截止时间列成表格，原文没提到的填待确认」。
 
-| Manage endpoints | Add models to an endpoint |
+| 管理接口 | 给一条接口添加多个模型 |
 | --- | --- |
-| ![Team and personal endpoints with a check mark beside each default model](docs/screenshots/models.png) | ![An endpoint editor with three model IDs and a masked key](docs/screenshots/model-editor.png) |
+| ![团队和个人接口各自的模型列表，勾选项为默认模型](docs/screenshots/models.png) | ![编辑团队接口并添加三个模型，密钥以圆点遮挡](docs/screenshots/model-editor.png) |
 
-The **This summary** (本次总结) selector overrides the default for one recording. When you generate a summary, the app sends the edited transcript to the selected endpoint. Long transcripts use the same model for every section and the final merge. A failure never triggers a retry with a different provider. The default prompt requests Simplified Chinese. Edit it to get summaries in another language.
+在录音详情的「本次总结」里临时换用其他接口或模型，不会改动默认设置。只有点「生成总结」才会把转写文字发给选中的接口。长文本分段与合并都使用这一选择，失败时不会自动转发到其他服务。
 
-## Choose a client
+## 选择客户端
 
-| Platform | Transcription | Practical details |
+| 平台 | 转写方式 | 使用提示 |
 | --- | --- | --- |
-| [macOS / Windows](desktop/README.md) | Whisper or local speaker diarization and transcription | ⌘R / Ctrl+R starts or stops recording. ⌘F / Ctrl+F opens search. |
-| [Android](android/README.md) | Vosk or local speaker diarization and transcription | Keep the app in the foreground. Each recording can last up to 60 minutes. |
+| [macOS / Windows](desktop/README.md) | Whisper 或本地多人对话模型 | ⌘R / Ctrl+R 开始或停止录音，⌘F / Ctrl+F 搜索。 |
+| [Android](android/README.md) | Vosk 或本地多人对话模型 | 录音时保持应用在前台，单条最长 60 分钟。 |
 
-**WeChat Mini Program · In development**
+**微信小程序 · 开发中**
 
-Download the speech model before the first transcription. Standard Whisper transcription on desktop also requires Node.js 24 on your system. Signing in is optional and syncs encrypted endpoint settings, API keys and the prompt. The [sync server](server/README.md) receives no recordings, transcripts or summaries. Accounts on the same device share the local notebook. See [privacy details](docs/PRIVACY.md).
+首次使用本地转写需要联网下载模型。桌面端使用 Whisper 普通转写还需在系统中安装 Node.js 24。登录仅用于跨设备同步接口、密钥和提示词。客户端先加密配置，[账号服务器](server/README.md)不接收录音、转写或总结。同一设备上的笔记不按账号隔离。详见[隐私说明](docs/PRIVACY.md)。
 
-## Run the desktop app
+## 从源码启动桌面端
 
-Install Git and Node.js 24, then run the following commands.
+安装 Git 和 Node.js 24，然后运行以下命令。
 
 ```bash
 git clone https://github.com/aa24615/ai-voice-note.git
@@ -96,27 +96,29 @@ npm ci
 npm start
 ```
 
-Allow microphone access, click **开始录音** to record a short sample, then stop. You can transcribe without an AI endpoint. For cross-device settings sync, deploy the [server](server/README.md) and replace the placeholder URL in Settings.
+允许麦克风访问，点「开始录音」，说几句话后停止。只需要转写时可以跳过 AI 接口配置。要同步设置，请先部署[同步服务](server/README.md)，并在客户端填写实际地址。源码中的默认地址是占位符。
 
-## Development and distribution
+## 开发与发布
 
-[Product scope](docs/SPEC.md) · [Development](docs/DEVELOPMENT.md) · [Client behavior](docs/CLIENT.md) · [API](docs/API.md) · [Encryption](docs/CRYPTO.md) · [Build and release](docs/PACKAGING.md)
+[产品说明](docs/SPEC.md) · [开发规范](docs/DEVELOPMENT.md) · [客户端行为](docs/CLIENT.md) · [服务端 API](docs/API.md) · [加密协议](docs/CRYPTO.md) · [打包指南](docs/PACKAGING.md)
 
-The macOS and Windows apps share an Electron codebase. Android uses Kotlin and Jetpack Compose. The optional sync server runs on Node.js.
+macOS 和 Windows 共用 Electron 客户端。Android 使用 Kotlin 和 Jetpack Compose。可选的同步服务使用 Node.js。
 
-Run the contract and version checks from the repository root.
+在仓库根目录运行契约与版本测试。
 
 ```bash
 node --test shared/contract.test.js scripts/official-files.test.js scripts/apply-client-version.test.mjs
 sh scripts/test-next-version.sh
 ```
 
-To bundle your sync server URL, replace the example domain below with your own.
+打包前，可将客户端的默认同步地址替换为自己的服务地址。
 
 ```bash
 node scripts/set-official-server.mjs https://api.your-domain.example
 ```
 
-Each push to `main` runs [AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) once. macOS ARM64, Windows x64 and Android share a version number and appear in [one GitHub Release](https://github.com/aa24615/ai-voice-note/releases) after all three builds succeed. Configure the Android signing secrets before pushing.
+每次推送到 `main`，[AI声记 CI](https://github.com/aa24615/ai-voice-note/actions/workflows/ci.yml) 自动递增一次版本号，并行打包 macOS ARM64、Windows x64 和 Android。三端全部成功后，DMG、EXE 和签名 APK 一起上传到[同一个 GitHub Release](https://github.com/aa24615/ai-voice-note/releases)。首次推送前请按[打包指南](docs/PACKAGING.md#android-签名)配置 Android 签名。
 
-The [MIT license](LICENSE) allows commercial use, modification and redistribution. Retain the copyright and license notices when distributing the software or substantial portions of it. [Third-party components, speech models and services](docs/OPEN_SOURCE.md) have their own terms. See [how to contribute](CONTRIBUTING.md).
+## 开源与贡献
+
+项目采用 [MIT 许可证](LICENSE)，允许商用、修改和再分发。复制或分发软件的全部或实质性部分时，请保留版权和许可声明。第三方组件、语音模型和在线服务各有自己的条款，详见[开源与使用说明](docs/OPEN_SOURCE.md)。欢迎按[贡献指南](CONTRIBUTING.md)提交改进。
