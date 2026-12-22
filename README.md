@@ -1,54 +1,91 @@
+<p align="center"><img src="desktop/renderer/mark.svg" width="76" alt="AI声记"></p>
+
 # AI声记
 
-**让每一句讨论，都转化为行动。**
+**English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [Español](README.es.md)
 
-AI声记是一款开源录音笔记工具。在自己的设备上录音、转成文字，再用自己的 OpenAI 兼容接口生成总结。
+**Turn every discussion into action.**
 
-项目采用 [MIT 许可证](LICENSE)，允许商用、修改和再分发。二次开发和打包发布前，请阅读[开源与使用说明](docs/OPEN_SOURCE.md)。
+AI声记 (AI Voice Note) is a free, open-source audio notebook for meetings and interviews. Record a conversation, check the transcript against the audio, then choose a model to summarize what was decided, who owns each task and when it’s due. **Recordings and notes stay on your device. No account is required.**
 
-AI声记服务器只做账号注册、登录，以及加密后的接口配置同步。录音、转写和总结不会上传到这台服务器。当前版本不收费。
+[Desktop](desktop/README.md) · [Android](android/README.md) · [WeChat Mini Program](miniprogram/README.md) · [Self-hosted sync](server/README.md) · [Privacy](docs/PRIVACY.md) · [MIT license](LICENSE)
 
-Android 与微信小程序是各自的原生客户端。Windows 和 macOS 共用 `desktop/` 里的 Electron 应用。每个客户端都可以在设置里改成自己托管的服务器；安装包里的默认地址在打包前写入。
+![Desktop view of a book fair meeting, with the waveform, venue change and two action items](docs/screenshots/summary.png)
 
-## 仓库
+*The screenshots show the macOS app with fictional meeting data. The language links switch the documentation. The app interface is in Simplified Chinese.*
 
-| 路径 | 内容 |
+## Check a decision against the recording
+
+“Are volunteers still arriving at nine?” In this book fair meeting, the team moves check-in to **8:30** but keeps the opening at **9:30**. Search for “春季书展” (Spring Book Fair), then drag the playhead to 00:34 and 00:58 to verify both times.
+
+| Find the meeting | Check who said what |
 | --- | --- |
-| [docs/SPEC.md](docs/SPEC.md) | 产品范围 |
-| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 开发规范 |
-| [docs/API.md](docs/API.md) | 服务端接口 |
-| [docs/CLIENT.md](docs/CLIENT.md) | 三个客户端的共同行为 |
-| [docs/CRYPTO.md](docs/CRYPTO.md) | 配置加密 |
-| [docs/PACKAGING.md](docs/PACKAGING.md) | 打包时写入官方服务器 |
-| [docs/PRIVACY.md](docs/PRIVACY.md) | 隐私说明 |
-| `server/` | Node.js 服务端 |
-| `miniprogram/` | 微信原生小程序 |
-| `android/` | Kotlin / Compose 应用 |
-| `desktop/` | Windows 与 macOS 桌面端 |
+| ![A title and date range narrow the list to three recordings](docs/screenshots/filter.png) | ![Editable transcript with timestamps and speakers A, B and C](docs/screenshots/transcript.png) |
+| Combine a date range with title or full-text search. Rename recordings or add private remarks. Remarks stay out of the summary request. | Replay a passage and correct names, numbers or speaker labels. Generating a summary saves your edits first. |
 
-## 本地契约测试
+## Transcribe locally, then choose where to summarize
 
-需要 Node.js 24。
+On desktop and Android, open **Settings → Transcription → Multiple speakers** (设置 → 语音转写 → 多人对话). Select a model bundle and download source. Let the app estimate the speaker count or specify 2–10 people. Labels A, B and C follow the order of first appearance within one recording. Overlapping speech can lead to mistakes.
+
+<details>
+<summary>See the model and download options</summary>
+
+![Local transcription settings with the recommended Chinese model, ModelScope and GitHub, and three speakers](docs/screenshots/speakers.png)
+
+The recommended Chinese bundle is about 104 MiB and the lighter option is about 93 MiB. Sources vary by [bundle](desktop/lib/dialogue-data/dialogue.json). The selection applies to new recordings. Copy any edits you want to keep before retranscribing an older recording.
+
+</details>
+
+For summaries, open **Settings → AI summaries** (设置 → 智能总结). Add an OpenAI-compatible endpoint, enter its base URL and API key, then add one or more model IDs. Each endpoint has a default model. All endpoints share a summary prompt.
+
+| Manage endpoints | Add models to an endpoint |
+| --- | --- |
+| ![Team and personal endpoints with a check mark beside each default model](docs/screenshots/models.png) | ![An endpoint editor with three model IDs and a masked key](docs/screenshots/model-editor.png) |
+
+The **This summary** (本次总结) selector overrides the default for one recording. When you generate a summary, the app sends the edited transcript to the selected endpoint. Long transcripts use the same model for every section and the final merge. A failure never triggers a retry with a different provider. The default prompt requests Simplified Chinese. Edit it to get summaries in another language.
+
+## Choose a client
+
+| Platform | Transcription | Practical details |
+| --- | --- | --- |
+| [macOS / Windows](desktop/README.md) | Whisper or local speaker diarization and transcription | ⌘R / Ctrl+R starts or stops recording. ⌘F / Ctrl+F opens search. |
+| [Android](android/README.md) | Vosk or local speaker diarization and transcription | Keep the app in the foreground. Each recording can last up to 60 minutes. |
+| [WeChat Mini Program](miniprogram/README.md) | WeChat processes speech through its recognition plugin | Up to 60 seconds per recording. Paste a transcript if the plugin is unavailable. |
+
+Local models require a first-time download. Signing in is optional and syncs encrypted endpoint settings, API keys and the prompt. The [sync server](server/README.md) receives no recordings, transcripts or summaries. Accounts on the same device share the local notebook. See [privacy details](docs/PRIVACY.md).
+
+## Run the desktop app
+
+Install Git and Node.js 24, then run the following commands.
+
+```bash
+git clone https://github.com/aa24615/ai-voice-note.git
+cd ai-voice-note/desktop
+npm ci
+npm start
+```
+
+Allow microphone access, click **开始录音** to record a short sample, then stop. You can transcribe without an AI endpoint. For cross-device settings sync, deploy the [server](server/README.md) and replace the placeholder URL in Settings.
+
+## Development and distribution
+
+[Product scope](docs/SPEC.md) · [Development](docs/DEVELOPMENT.md) · [Client behavior](docs/CLIENT.md) · [API](docs/API.md) · [Encryption](docs/CRYPTO.md) · [Build and release](docs/PACKAGING.md)
+
+The macOS and Windows apps share an Electron codebase. Android uses Kotlin and Jetpack Compose. The WeChat Mini Program is native, and the optional sync server runs on Node.js.
+
+Run the contract and version checks from the repository root.
 
 ```bash
 node --test shared/contract.test.js scripts/official-files.test.js scripts/apply-client-version.test.mjs
 sh scripts/test-next-version.sh
 ```
 
-打包前把官方地址写进三个客户端：
+To bundle your sync server URL, replace the example domain below with your own.
 
 ```bash
 node scripts/set-official-server.mjs https://api.your-domain.example
 ```
 
-服务端、小程序、Android 和桌面端的安装与运行方式写在各自目录的 README。
+[GitHub Actions](https://github.com/aa24615/ai-voice-note/actions/workflows/release.yml) and [CNB](https://cnb.cool/zyan2026/ai-tingji) version each client independently. The GitHub desktop workflow builds Windows x64 and macOS ARM64 together. Keep signing material out of public source and history.
 
-Android、桌面端和小程序在 [cnb.cool/zyan2026/ai-tingji](https://cnb.cool/zyan2026/ai-tingji) 的 `main` 分支页面分别点击「打包 Android」「打包桌面端」「打包小程序」。每条流水线单独递增版本并发布自己的安装包，说明见 [docs/PACKAGING.md](docs/PACKAGING.md)。
-
-GitHub 仓库可在 **Actions → 打包并发布 AI声记 → Run workflow** 选择客户端。桌面端一次发布 Windows x64 和 macOS ARM64 两份安装包。首次配置请先看 [GitHub Actions 发版指南](docs/PACKAGING.md#github-actions-发版)，不要直接公开含签名密钥的 Git 历史。
-
-## 开源与贡献
-
-复制或分发本项目软件的全部或实质性部分时，请保留原版权声明和许可声明。最简单的做法是随源码或安装包附上完整的 [LICENSE](LICENSE)。第三方组件、语音模型和在线服务各有自己的条款，详见[开源与使用说明](docs/OPEN_SOURCE.md)。
-
-欢迎按[贡献指南](CONTRIBUTING.md)提交改进。维护者公开源码或发布安装包前，请先完成[发布前检查](docs/PACKAGING.md#公开发布前检查)，尤其要确认 Android 发布密钥和密码未随源码或历史记录公开。
+The [MIT license](LICENSE) allows commercial use, modification and redistribution. Retain the copyright and license notices when distributing the software or substantial portions of it. [Third-party components, speech models and services](docs/OPEN_SOURCE.md) have their own terms. See [how to contribute](CONTRIBUTING.md).
