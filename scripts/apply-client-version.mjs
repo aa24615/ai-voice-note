@@ -123,7 +123,7 @@ function updateMiniprogram(projectRoot, version) {
   fs.writeFileSync(copyPath, next);
 }
 
-export function applyClientVersion(projectRoot, { client, version, versionCode, releaseType, includeMacDmg = false }) {
+export function applyClientVersion(projectRoot, { client, version, versionCode, releaseType, desktopTarget }) {
   const clientInfo = CLIENTS[client];
   if (!clientInfo) {
     throw new Error("客户端只能是 android、desktop 或 miniprogram");
@@ -146,8 +146,13 @@ export function applyClientVersion(projectRoot, { client, version, versionCode, 
   } else if (versionCode != null) {
     throw new Error("只有 Android 使用 versionCode");
   } else if (client === "desktop") {
+    // CNB 的桌面流水线只打 Windows，GitHub 显式传入本次需要的平台。
+    const platforms = { windows: "Windows x64", macos: "macOS ARM64", both: "Windows x64、macOS ARM64" };
+    if (desktopTarget != null && !Object.hasOwn(platforms, desktopTarget)) {
+      throw new Error("桌面平台只能是 both、windows 或 macos");
+    }
     updateDesktop(projectRoot, version);
-    extraLines.push(includeMacDmg ? "- 安装包：Windows x64、macOS ARM64" : "- 安装包：Windows");
+    extraLines.push("- 安装包：" + (desktopTarget == null ? "Windows" : platforms[desktopTarget]));
   } else {
     updateMiniprogram(projectRoot, version);
     extraLines.push("- 安装包：微信小程序源码压缩包");
@@ -175,7 +180,7 @@ if (isMain) {
   try {
     const versionCode = codeText == null ? undefined : Number(codeText);
     const plan = applyClientVersion(rootDefault, {
-      client, version, versionCode, releaseType, includeMacDmg: process.env.INCLUDE_MAC_DMG === "true",
+      client, version, versionCode, releaseType, desktopTarget: process.env.DESKTOP_TARGET,
     });
     console.log(`已写入 ${plan.title}，标签 ${plan.tag}`);
   } catch (error) {

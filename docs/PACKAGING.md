@@ -64,6 +64,18 @@ base64 < "$signing_dir/tingji-release.jks" | tr -d '\r\n' | gh secret set ANDROI
 base64 < "$signing_dir/keystore.properties" | tr -d '\r\n' | gh secret set ANDROID_KEYSTORE_PROPERTIES_BASE64 --repo "$repo"
 ```
 
+### 只打 Windows 或 macOS 安装包
+
+打开 [打包 Windows 和 macOS](https://github.com/aa24615/ai-voice-note/actions/workflows/desktop.yml)，点击 **Run workflow**，选择分支和 `target`。可选的 `official_server` 会随安装包公开。普通构建沿用当前桌面版本，完成后在运行页面底部的 **Artifacts** 下载对应压缩包。它不会改版本、打标签或创建 Release。
+
+| target | 构建机 | 下载内容 |
+| --- | --- | --- |
+| `both`（默认） | Windows 和 macOS 并行 | 以下两个安装包，各一个 Artifact |
+| `windows` | Windows x64 | `package-Windows-X64` 中的 NSIS EXE |
+| `macos` | Apple Silicon | `package-macOS-ARM64` 中的 DMG |
+
+推送到 `main` 且修改了桌面代码或桌面打包流程时，也会自动构建两端。桌面目录下单独的 Markdown 改动不触发打包。某个平台失败时，另一端继续构建，成功的安装包仍可单独下载。两个平台都未配置开发者签名。
+
 ### 打包发布
 
 打开 **Actions → 打包并发布 AI声记 → Run workflow**，选择 `main`，填写 `client` 和 `release_type`。默认 `patch` 将 `0.1.0` 递增为 `0.1.1`，`minor` 和 `major` 分别递增为 `0.2.0` 和 `1.0.0`。可选的 `official_server` 只写入本次构建，随安装包公开可读，请勿填写密钥。
@@ -71,10 +83,10 @@ base64 < "$signing_dir/keystore.properties" | tr -d '\r\n' | gh secret set ANDRO
 | client | 标签 | GitHub Release 附件 |
 | --- | --- | --- |
 | `android` | `android-v*` | 签名 APK，`versionCode` 同时加 1 |
-| `desktop` | `desktop-v*` | Windows x64 EXE 和 macOS ARM64 DMG，共用桌面版本，均未做开发者签名 |
+| `desktop` | `desktop-v*` | 按 `desktop_target` 选择 `both`（默认）、`windows` 或 `macos`，共用桌面版本 |
 | `miniprogram` | `miniprogram-v*` | 微信开发者工具可导入的源码 ZIP，不上传微信公众平台 |
 
-每个 Release 还会附上项目 `LICENSE`。桌面端使用 Windows 和 macOS 原生构建机。所有所需产物都成功后，发布任务才会提交所选客户端的版本文件和 `CHANGELOG.md`，原子推送分支与标签，创建草稿，上传附件，最后公开该版本给仓库读者。
+每个 Release 还会附上项目 `LICENSE`。桌面发版复用上面的原生构建任务。选择 `both` 时，两端使用同一版本，任一失败都不会发布。单平台发版只发布该平台的附件，下次发版会继续递增桌面版本。所有所需产物都成功后，发布任务才会提交所选客户端的版本文件和 `CHANGELOG.md`，原子推送分支与标签，创建草稿，上传附件，最后公开该版本给仓库读者。
 
 ### 失败重试
 

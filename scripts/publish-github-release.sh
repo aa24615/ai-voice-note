@@ -12,7 +12,15 @@ case "$CLIENT" in
     ;;
   desktop)
     files=(desktop/package.json desktop/package-lock.json desktop/lib/constants.js)
-    assets=("dist/AI声记-desktop-${VERSION}-win-x64.exe" "dist/AI声记-desktop-${VERSION}-mac-arm64.dmg")
+    export DESKTOP_TARGET="${DESKTOP_TARGET:-both}"
+    win="dist/AI声记-desktop-${VERSION}-win-x64.exe"
+    mac="dist/AI声记-desktop-${VERSION}-mac-arm64.dmg"
+    case "$DESKTOP_TARGET" in
+      both) assets=("$win" "$mac") ;;
+      windows) assets=("$win") ;;
+      macos) assets=("$mac") ;;
+      *) echo "未知桌面平台" >&2; exit 1 ;;
+    esac
     ;;
   miniprogram)
     files=(miniprogram/utils/copy.js)
@@ -28,7 +36,7 @@ for file in "${assets[@]}" LICENSE; do
   fi
 done
 
-INCLUDE_MAC_DMG=true node scripts/apply-client-version.mjs "$CLIENT" "$VERSION" "$RELEASE_TYPE" ${VERSION_CODE:+"$VERSION_CODE"}
+node scripts/apply-client-version.mjs "$CLIENT" "$VERSION" "$RELEASE_TYPE" ${VERSION_CODE:+"$VERSION_CODE"}
 tag=$(node -p 'require("./release-plan.json").tag')
 title=$(node -p 'require("./release-plan.json").title')
 git add -- "${files[@]}" CHANGELOG.md

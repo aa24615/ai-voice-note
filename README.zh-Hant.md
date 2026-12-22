@@ -92,6 +92,6 @@ sh scripts/test-next-version.sh
 node scripts/set-official-server.mjs https://api.your-domain.example
 ```
 
-[GitHub Actions](https://github.com/aa24615/ai-voice-note/actions/workflows/release.yml) 與 [CNB](https://cnb.cool/zyan2026/ai-tingji) 可分別發佈各用戶端。GitHub 桌面工作流程同時建置 Windows x64 和 macOS ARM64 安裝檔。請勿公開簽署金鑰或包含金鑰的歷史紀錄。
+[GitHub Actions](https://github.com/aa24615/ai-voice-note/actions/workflows/release.yml) 與 [CNB](https://cnb.cool/zyan2026/ai-tingji) 可分別發佈各用戶端。[桌面打包流程](https://github.com/aa24615/ai-voice-note/actions/workflows/desktop.yml)可分別或同時建置 Windows x64、macOS ARM64 安裝檔，完成後可從 **Artifacts** 下載。正式發佈時選擇 `client=desktop` 並設定 `desktop_target`。請勿公開簽署金鑰或包含金鑰的歷史紀錄。
 
 專案採用 [MIT 授權條款](LICENSE)。散布軟體或其重要部分時，請保留著作權及授權聲明。[第三方元件、語音模型與線上服務](docs/OPEN_SOURCE.md)各有其使用條款。歡迎參閱[貢獻指南](CONTRIBUTING.md)。

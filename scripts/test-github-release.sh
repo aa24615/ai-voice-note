@@ -42,7 +42,13 @@ git add .
 git -c user.name=test -c user.email=test@example.com commit -qm baseline
 git push -q -u origin main
 export CLIENT VERSION VERSION_CODE GITHUB_SHA
-for CLIENT in android desktop miniprogram; do
+for scenario in android desktop windows macos miniprogram; do
+  CLIENT=$scenario
+  export DESKTOP_TARGET=both
+  if [[ "$scenario" == windows || "$scenario" == macos ]]; then
+    CLIENT=desktop
+    DESKTOP_TARGET=$scenario
+  fi
   GITHUB_SHA=$(git rev-parse HEAD)
   release_type=patch sh scripts/prepare-client-release.sh "$CLIENT"
   VERSION=$(node -p 'require("./release-plan.json").version')
@@ -52,10 +58,17 @@ for CLIENT in android desktop miniprogram; do
   case "$CLIENT" in
     android) echo apk > "dist/AI声记-v$VERSION-$VERSION_CODE.apk" ;;
     desktop)
-      echo exe > "dist/AI声记-desktop-$VERSION-win-x64.exe"
+      exe="dist/AI声记-desktop-$VERSION-win-x64.exe"
+      dmg="dist/AI声记-desktop-$VERSION-mac-arm64.dmg"
+      case "$DESKTOP_TARGET" in
+        both) echo exe > "$exe" ;;
+        windows) echo dmg > "$dmg" ;;
+        macos) echo exe > "$exe" ;;
+      esac
       if bash scripts/publish-github-release.sh; then exit 1; fi
       [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || exit 1
-      echo dmg > "dist/AI声记-desktop-$VERSION-mac-arm64.dmg" ;;
+      echo exe > "$exe"
+      echo dmg > "$dmg" ;;
     miniprogram) echo zip > "dist/AI声记-miniprogram-v$VERSION.zip" ;;
   esac
   if FAIL_UPLOAD=yes bash scripts/publish-github-release.sh; then exit 1; fi
@@ -66,11 +79,16 @@ for CLIENT in android desktop miniprogram; do
   git checkout -q --detach "$GITHUB_SHA"
   bash scripts/publish-github-release.sh
   [[ "$(cat "state-$tag")" == false && "$(git rev-parse "$tag")" == "$published" ]] || exit 1
+  case "$scenario" in
+    desktop) label="Windows x64、macOS ARM64"; expected="$exe $dmg" ;;
+    windows) label="Windows x64"; expected="$exe" ;;
+    macos) label="macOS ARM64"; expected="$dmg" ;;
+  esac
   if [[ "$CLIENT" == desktop ]]; then
-    grep -q 'Windows x64、macOS ARM64' release-notes.md
-    grep -q 'win-x64.exe .*mac-arm64.dmg' "assets-$tag"
+    grep -Fxq -- "- 安装包：$label" release-notes.md
+    [[ "$(cat "assets-$tag")" == "release upload $tag $expected LICENSE --clobber" ]] || exit 1
   fi
   git restore --staged --worktree .
   git checkout -q --detach "$published"
-  echo "PASS: $CLIENT 构建附件、原子推送、草稿重试"
+  echo "PASS: $scenario 构建附件、原子推送、草稿重试"
 done

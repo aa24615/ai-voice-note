@@ -92,6 +92,6 @@ Para incluir el servidor de sincronización en la compilación, sustituye el dom
 node scripts/set-official-server.mjs https://api.your-domain.example
 ```
 
-[GitHub Actions](https://github.com/aa24615/ai-voice-note/actions/workflows/release.yml) y [CNB](https://cnb.cool/zyan2026/ai-tingji) permiten publicar cada cliente por separado. GitHub genera los instaladores de Windows x64 y macOS ARM64 en la misma ejecución. Mantén las claves de firma y el historial que las contiene fuera de los repositorios públicos.
+[GitHub Actions](https://github.com/aa24615/ai-voice-note/actions/workflows/release.yml) y [CNB](https://cnb.cool/zyan2026/ai-tingji) permiten publicar cada cliente por separado. [Genera los instaladores](https://github.com/aa24615/ai-voice-note/actions/workflows/desktop.yml) de Windows x64, macOS ARM64 o ambos y descárgalos desde **Artifacts**. Para publicarlos, selecciona `client=desktop` y configura `desktop_target` en el flujo de publicación. Mantén las claves de firma y el historial que las contiene fuera de los repositorios públicos.
 
 El proyecto se distribuye con la [licencia MIT](LICENSE). Conserva los avisos de derechos de autor y de licencia al distribuir el programa o partes sustanciales del mismo. Los [componentes de terceros, modelos y servicios](docs/OPEN_SOURCE.md) tienen sus propias condiciones. Consulta la [guía de contribución](CONTRIBUTING.md).
