@@ -198,6 +198,7 @@
             test -s dist/win-unpacked/resources/app/node_modules/sherpa-onnx-win-x64/sherpa-onnx.node
             test -f "dist/AI声记-desktop-${VERSION}-win-x64.exe"
             ls -lh dist/*.exe
+            node test/verify-win-icons.cjs "dist/AI声记-desktop-${VERSION}-win-x64.exe"
         - name: upload-artifact
           uses: cnb.cool/cnb/plugins/cnbcool/upload-artifact@v1
           with:

@@ -97,7 +97,7 @@ npm run dist:win
 npm run dist
 ```
 
-`npm run dist` 只打当前系统对应的安装包。配置里把 macOS 签名设成 `identity: null`，这样没有 Apple 证书也能打出 dmg。正式分发需要自己的 Developer ID，去掉这项后再签名。未签名的应用会被 Gatekeeper 拦截，可以在 Finder 里按住 Control 点按应用图标，选择「打开」。Windows 安装包同样没有签名证书。macOS 使用自定义的声波气泡图标，源图为 `renderer/mark.svg`，安装包使用 `build/tingji.icns`。Windows 安装包仍使用默认图标。
+`npm run dist` 只打当前系统对应的安装包。配置里把 macOS 签名设成 `identity: null`，这样没有 Apple 证书也能打出 dmg。正式分发需要自己的 Developer ID，去掉这项后再签名。未签名的应用会被 Gatekeeper 拦截，可以在 Finder 里按住 Control 点按应用图标，选择「打开」。Windows 安装包同样没有签名证书。macOS 和 Windows 共用声波气泡图标，源图为 `renderer/mark.svg`。macOS 使用 `build/tingji.icns`。Windows 应用、主窗口、设置窗口、安装程序和卸载程序共用 `renderer/tingji.ico`，桌面和开始菜单快捷方式使用应用 EXE 中的图标。
 
 安装包文件名：
 

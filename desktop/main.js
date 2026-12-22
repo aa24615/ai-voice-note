@@ -101,6 +101,7 @@ function installMenu() {
 function windowFor(page, options) {
   const win = new BrowserWindow({
     ...options,
+    ...(process.platform === "win32" ? { icon: path.join(__dirname, "renderer", "tingji.ico") } : {}),
     ...(mac ? { titleBarStyle: "hidden", trafficLightPosition: { x: 18, y: 17 } } : {}),
     backgroundColor: "#F6F4EF",
     show: false,

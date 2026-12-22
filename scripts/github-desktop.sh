@@ -17,6 +17,7 @@ case "$RUNNER_OS" in
     file="dist/AI声记-desktop-$version-win-x64.exe"
     native="dist/win-unpacked/resources/app/node_modules/sherpa-onnx-win-x64/sherpa-onnx.node"
     [[ "$(head -c 2 "$file")" == MZ ]] || { echo "无效的 Windows 安装包" >&2; exit 1; }
+    node test/verify-win-icons.cjs "$file"
     ;;
   macOS)
     npm run dist:mac -- --arm64 --publish never

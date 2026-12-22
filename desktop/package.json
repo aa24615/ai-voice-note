@@ -19,7 +19,8 @@
   },
   "devDependencies": {
     "electron": "45.7.0",
-    "electron-builder": "26.18.0"
+    "electron-builder": "26.18.0",
+    "resedit": "1.7.2"
   },
   "build": {
     "appId": "app.tingji",
@@ -54,6 +55,7 @@
       "title": "AI声记"
     },
     "win": {
+      "icon": "renderer/tingji.ico",
       "artifactName": "AI声记-desktop-${version}-win-${arch}.${ext}",
       "target": [
         "nsis"
@@ -61,6 +63,8 @@
       "executableName": "AI声记"
     },
     "nsis": {
+      "installerIcon": "renderer/tingji.ico",
+      "uninstallerIcon": "renderer/tingji.ico",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "shortcutName": "AI声记",
