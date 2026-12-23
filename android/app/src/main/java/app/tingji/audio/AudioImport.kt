@@ -37,7 +37,7 @@ internal suspend fun importRecording(context: Context, uri: Uri, root: File, sav
         extractor.selectTrack(track)
         val format = extractor.getTrackFormat(track)
         if (format.containsKey(MediaFormat.KEY_DURATION) &&
-            format.getLong(MediaFormat.KEY_DURATION) > MAX_RECORDING_MS * 1000) throw ImportFailure(TOO_LONG)
+            format.getLong(MediaFormat.KEY_DURATION) > MAX_IMPORT_MS * 1000) throw ImportFailure(TOO_LONG)
         val duration = WavWriter(temp).use { writer ->
             val pcm = ImportPcm(writer)
             decode(extractor, format, pcm)

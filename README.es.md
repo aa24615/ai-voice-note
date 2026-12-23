@@ -79,7 +79,9 @@ En **Este resumen** (本次总结) puedes cambiar de conexión o modelo sin modi
 | Plataforma | Transcripción | Uso |
 | --- | --- | --- |
 | [macOS / Windows](desktop/README.md) | Whisper o reconocimiento local con separación de hablantes | ⌘R / Ctrl+R inicia o detiene la grabación. ⌘F / Ctrl+F abre la búsqueda. |
-| [Android](android/README.md) | Vosk o reconocimiento local con separación de hablantes | Mantén la aplicación en primer plano. Hasta 60 minutos por grabación. |
+| [Android](android/README.md) | Vosk o reconocimiento local con separación de hablantes | Puedes bloquear la pantalla o cambiar de aplicación. Detén y guarda la grabación desde la notificación. |
+
+**Grabaciones largas** · En escritorio y Android no hay límite de duración total. El audio se escribe en partes de 30 minutos. Al detener la grabación, cada parte se guarda y transcribe por separado. Reserva unos 115 MB por hora. Puedes apagar la pantalla o minimizar la ventana. La suspensión, el cierre forzado o la falta de espacio pueden interrumpir la grabación.
 
 **Miniprograma de WeChat · En desarrollo**
 

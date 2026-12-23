@@ -1,5 +1,6 @@
 package app.tingji
 
+import app.tingji.audio.commitPart
 import android.content.Context
 import android.net.Uri
 import app.tingji.audio.ImportFailure
@@ -99,6 +100,7 @@ class AppRepository(
     private val memoryPassword = MemoryPassword()
     private val busyFlag = AtomicBoolean(false)
     private val downloadGate = AtomicBoolean(false)
+    private val transcriptionDispatcher = Dispatchers.IO.limitedParallelism(1)
     private val runningTranscripts = mutableSetOf<String>()
     private val runningSummaries = mutableSetOf<String>()
     private var pending: Pending? = null
@@ -122,7 +124,7 @@ class AppRepository(
     init {
         File(root, "recordings").mkdirs()
         File(root, "models").mkdirs()
-        cleanupPartial()
+        recoverRecordings()
         modelReady.value = isModelReady(modelDir(root))
         publishNotes()
         val session = sessionStore.load()
@@ -285,13 +287,14 @@ class AppRepository(
         }
     }
 
-    fun transcribe(id: String) {
+    fun transcribe(id: String, onlyIfEmpty: Boolean = false) {
         synchronized(runningTranscripts) {
             if (!runningTranscripts.add(id)) return
         }
-        scope.launch {
+        scope.launch(transcriptionDispatcher) {
             try {
                 val note = noteStore.get(id) ?: return@launch
+                if (onlyIfEmpty && note.transcriptStatus != "empty") return@launch
                 val audio = existingAudio(note)
                 if (audio == null) {
                     markTranscript(id) {
@@ -448,8 +451,8 @@ class AppRepository(
         }
     }
 
-    fun addRecording(id: String, durationMs: Long) {
-        noteStore.upsert(newRecordingNote(id, durationMs))
+    fun addRecording(id: String, durationMs: Long, createdAt: String = isoNow()) {
+        noteStore.upsert(newRecordingNote(id, durationMs, createdAt))
         publishNotes()
     }
 
@@ -645,9 +648,15 @@ class AppRepository(
         busy.value = false
     }
 
-    private fun cleanupPartial() {
+    private fun recoverRecordings() {
         File(root, "recordings").listFiles()?.forEach { file ->
-            if (file.name.startsWith(".partial-")) file.delete()
+            if (file.name.startsWith(".partial-")) {
+                if (file.extension == "wav") {
+                    runCatching { commitPart(file) { id, duration, time ->
+                        noteStore.upsert(newRecordingNote(id, duration, time))
+                    } }
+                } else file.delete() // 未完成的文件导入
+            }
         }
     }
 

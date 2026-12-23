@@ -70,6 +70,7 @@ function createDesktopApp(rootDir, options = {}) {
     getNote(id) {
       return decorate(store.getNote(id));
     },
+    startRecording: () => store.startRecording(),
     saveRecording(input) {
       try {
         return { ok: true, note: decorate(store.createNote(input || {})) };

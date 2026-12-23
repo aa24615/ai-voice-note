@@ -5,11 +5,12 @@ import java.nio.ByteOrder
 
 class ImportFailure(message: String) : Exception(message)
 
+internal const val MAX_IMPORT_MS = 60L * 60L * 1000L
 internal const val TOO_LONG = "录音超过 60 分钟，请分段后再导入。"
 
 // 每个输入帧占 16000 个时间单位，每个输出帧占 rate 个单位。
 // 按相交时长加权，解码器分块时保留未满一帧的部分。
-internal class ImportPcm(private val writer: WavWriter, private val maxMs: Long = MAX_RECORDING_MS) {
+internal class ImportPcm(private val writer: WavWriter, private val maxMs: Long = MAX_IMPORT_MS) {
     private val output = ByteBuffer.allocate(16384).order(ByteOrder.LITTLE_ENDIAN)
     private var rate = 0
     private var weight = 0

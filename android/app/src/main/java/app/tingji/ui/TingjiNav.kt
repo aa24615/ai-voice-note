@@ -24,7 +24,7 @@ fun TingjiNav(repository: AppRepository) {
         composable("record") {
             RecordScreen(
                 onDone = { id ->
-                    navController.navigate("detail/$id?auto=1") {
+                    navController.navigate("detail/$id?auto=0") {
                         popUpTo("record") { inclusive = true }
                     }
                 },

@@ -79,7 +79,9 @@ The **This summary** (本次总结) selector overrides the default for one recor
 | Platform | Transcription | Practical details |
 | --- | --- | --- |
 | [macOS / Windows](desktop/README.md) | Whisper or local speaker diarization and transcription | ⌘R / Ctrl+R starts or stops recording. ⌘F / Ctrl+F opens search. |
-| [Android](android/README.md) | Vosk or local speaker diarization and transcription | Keep the app in the foreground. Each recording can last up to 60 minutes. |
+| [Android](android/README.md) | Vosk or local speaker diarization and transcription | Start in the app, then lock the screen or switch apps. Stop and save from the notification. |
+
+**Long recordings** · Desktop and Android have no session time limit. Audio streams to disk in 30-minute parts, each saved and transcribed as a separate note when you stop. Allow about 115 MB per hour. You can turn off the display or minimize the window. System sleep, forced termination or a full disk can interrupt recording.
 
 **WeChat Mini Program · In development**
 

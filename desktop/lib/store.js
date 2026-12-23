@@ -6,6 +6,7 @@ const { createId, summaryTitle, importedTitle } = require("./format");
 const { applySettings, createEmptyPayload } = require("./sync-payload");
 const { readJson, writeJsonAtomic } = require("./atomic");
 const { writeWavFile, toPcmBuffer, SAMPLE_RATE } = require("./wav");
+const { createRecording, recoverRecordings } = require("./live-recording");
 const { DEFAULT_STT_MODEL } = require("./constants");
 
 const STATUSES = new Set(["empty", "running", "done", "error"]);
@@ -125,7 +126,17 @@ function createStore(rootDir) {
     if (changed) writeNotes(notes);
   }
 
+  function savePart({ id, createdAt, durationMs }) {
+    const note = normalizeNote({ id, createdAt, durationMs, audioFile: `recordings/${id}.wav` });
+    writeNotes([...readNotes(), note]);
+    return note;
+  }
+
   recoverInterrupted();
+  const directory = path.join(rootDir, "recordings");
+  if (fs.lstatSync(directory, { throwIfNoEntry: false })?.isDirectory()) {
+    recoverRecordings(directory, savePart);
+  }
 
   return {
     rootDir,
@@ -179,6 +190,9 @@ function createStore(rootDir) {
     },
     getNote(id) {
       return readNotes().find((note) => note.id === id) || null;
+    },
+    startRecording() {
+      return createRecording(this.recordingDirectory(), savePart);
     },
     createNote({ pcm, durationMs, createdAt, importName } = {}) {
       const bytes = toPcmBuffer(pcm);

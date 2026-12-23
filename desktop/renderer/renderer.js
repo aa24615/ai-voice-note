@@ -346,8 +346,16 @@ window.addEventListener("beforeunload", (event) => {
   }
 });
 
-function recordingTime(current) {
-  return current.elapsed + (current.paused ? 0 : performance.now() - current.started);
+function sendSamples(current, samples) {
+  if (!samples.length || current.error) return;
+  const pcm = TingjiPcm.floatToPcm16(samples);
+  current.samples += samples.length;
+  current.pending = current.pending.then(async () => {
+    if (!current.error && !await tingji.appendRecording(pcm)) throw new Error();
+  }).catch(() => {
+    current.error = "录音写入中断，请检查剩余存储空间。";
+    if (recorder === current && !recordBusy) toggleRecording();
+  });
 }
 
 function displayRecording() {
@@ -357,8 +365,6 @@ function displayRecording() {
 
 $("pause-record").onclick = () => {
   if (!recorder) return;
-  recorder.elapsed = recordingTime(recorder);
-  recorder.started = performance.now();
   recorder.paused = !recorder.paused;
   displayRecording();
 };
@@ -373,6 +379,7 @@ async function startRecording() {
   paint();
   let stream;
   let context;
+  let active = false;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }, video: false,
@@ -382,31 +389,45 @@ async function startRecording() {
     const source = context.createMediaStreamSource(stream);
     const processor = context.createScriptProcessor(4096, 1, 1);
     const resampler = TingjiPcm.createStreamingResampler(context.sampleRate, 16000);
-    const chunks = [];
+    const started = await tingji.startRecording();
+    if (!started.ok) throw new Error();
+    active = true;
+    const current = { stream, context, processor, source, resampler, samples: 0, paused: false, pending: Promise.resolve() };
+    const track = stream.getAudioTracks()[0];
+    track.onended = () => {
+      if (recorder !== current) return;
+      current.error = "麦克风连接中断，请检查录音设备。";
+      toggleRecording();
+    };
+    track.onmute = () => {
+      if (recorder === current) $("record-status").textContent = "麦克风暂时不可用";
+    };
+    track.onunmute = () => { if (recorder === current) displayRecording(); };
     processor.onaudioprocess = (event) => {
-      if (!recorder || recorder.paused) return;
+      if (recorder !== current || current.paused) return;
       const input = event.inputBuffer.getChannelData(0);
       let peak = 0;
       for (const sample of input) peak = Math.max(peak, Math.abs(sample));
       levels.shift();
       levels.push(peak);
-      paint();
-      const resampled = resampler.push(input);
-      if (resampled.length) chunks.push(TingjiPcm.floatToPcm16(resampled));
+      sendSamples(current, resampler.push(input));
+      if (!document.hidden) paint();
     };
     const mute = context.createGain();
     mute.gain.value = 0;
     source.connect(processor);
     processor.connect(mute);
     mute.connect(context.destination);
-    const timer = setInterval(() => {
-      $("record-timer").textContent = formatElapsed(Math.floor(recordingTime(recorder) / 1000));
+    current.timer = setInterval(() => {
+      $("record-timer").textContent = formatElapsed(Math.floor(current.samples / 16000));
     }, 200);
-    recorder = { stream, context, processor, source, resampler, chunks, started: performance.now(), timer, elapsed: 0, paused: false };
+    recorder = current;
     displayRecording();
   } catch {
     stream?.getTracks().forEach((track) => track.stop());
     context?.close();
+    recorder = null;
+    if (active) await tingji.finishRecording();
     showView(selectedId ? "detail" : "placeholder");
     showMessage("无法使用麦克风。请在系统设置中允许AI声记使用麦克风。");
   }
@@ -418,20 +439,34 @@ async function stopRecording() {
   $("record-status").textContent = "正在保存…";
   clearInterval(current.timer);
   current.processor.onaudioprocess = null;
-  const tail = current.resampler.flush();
-  if (tail.length) current.chunks.push(TingjiPcm.floatToPcm16(tail));
+  sendSamples(current, current.resampler.flush());
   current.stream.getTracks().forEach((track) => track.stop());
   current.source.disconnect();
   current.processor.disconnect();
-  await current.context.close();
-  const pcm = TingjiPcm.concatBytes(current.chunks);
-  const saved = pcm.length ? await tingji.saveRecording({ pcm }) : { ok: false, message: "录音时间太短，请重新录制。" };
+  current.context.close().catch(() => {});
+  await current.pending;
+  const saved = await tingji.finishRecording();
   if (!saved.ok) {
-    showMessage(saved.message || "录音没有保存");
+    showMessage(current.error || saved.message || "录音没有保存");
     showView(selectedId ? "detail" : "placeholder");
     return;
   }
-  openRecording(saved.note);
+  resetFilters();
+  await refresh();
+  const ids = saved.notes.map(note => note.id);
+  selectNote(ids.at(-1));
+  noteList.scrollTop = 0;
+  if (saved.message || current.error) showMessage(saved.message || current.error);
+  else if (ids.length > 1) flash(`录音已保存为 ${ids.length} 段`);
+  // 逐段启动识别，避免同时加载多份语音模型。
+  transcribeParts(ids.reverse());
+}
+
+async function transcribeParts(ids) {
+  for (const id of ids) {
+    const note = notes.find(item => item.id === id);
+    if (note?.transcriptStatus === "empty" && !drafts.has(id) && !transcribing.has(id)) await transcribe(id);
+  }
 }
 
 function openRecording(note) {
@@ -443,8 +478,8 @@ function openRecording(note) {
 }
 
 async function toggleRecording() {
-  if (infoDialog.open) return;
-  if (recordBusy || document.querySelector("dialog[open]")) return;
+  // 即使弹窗未关闭，设备断开或写盘失败时也要立即释放麦克风并保存。
+  if (recordBusy || (!recorder?.error && document.querySelector("dialog[open]"))) return;
   recordBusy = true;
   $("pause-record").disabled = $("stop-record").disabled = true;
   try {

@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -71,6 +72,7 @@ fun NotesScreen(
     onImported: (String) -> Unit,
     onSettings: () -> Unit,
 ) {
+    val capture by app.tingji.audio.RecordingService.state.collectAsState()
     val notes by repository.notes.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
     var period by rememberSaveable { mutableStateOf(RecordingPeriod.All) }
@@ -129,8 +131,9 @@ fun NotesScreen(
             )
         },
         bottomBar = {
-            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(
+                    enabled = !capture.active,
                     onClick = { picker.launch(arrayOf("audio/*")) },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
@@ -140,12 +143,15 @@ fun NotesScreen(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = RecordRed, contentColor = AccentInk),
-                ) { Text("开始录音", fontSize = 16.sp) }
+                ) { Text(if (capture.active) "返回录音" else "开始录音", fontSize = 16.sp) }
             }
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             Column(Modifier.padding(horizontal = 16.dp)) {
+                if (capture.active) {
+                    Text(if (capture.saving) "正在保存…" else "正在录音 · ${formatDuration(capture.elapsed)}", color = RecordRed)
+                } else capture.error?.let { Text(it, color = Danger) }
                 OutlinedTextField(
                     value = query, onValueChange = { query = it }, singleLine = true,
                     modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp),

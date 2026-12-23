@@ -5,14 +5,20 @@ import java.io.File
 import java.io.RandomAccessFile
 
 class WavWriter(file: File) : Closeable {
-    private val raf = RandomAccessFile(file, "rw")
+    private val raf: RandomAccessFile
     private var dataBytes: Int = 0
     private var closed = false
 
     init {
         file.parentFile?.mkdirs()
-        raf.setLength(0)
-        writeHeader(0)
+        raf = RandomAccessFile(file, "rw")
+        try {
+            raf.setLength(0)
+            writeHeader(0)
+        } catch (error: Exception) {
+            raf.close()
+            throw error
+        }
     }
 
     fun write(buf: ByteArray, offset: Int, len: Int) {

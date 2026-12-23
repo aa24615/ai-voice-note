@@ -2,7 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { app, BrowserWindow, Menu, clipboard, ipcMain, session, shell } = require("electron");
+const { app, BrowserWindow, Menu, clipboard, ipcMain, session, shell, powerSaveBlocker } = require("electron");
 const { createDesktopApp } = require("./lib/service");
 
 app.setName("AI声记");
@@ -142,6 +142,13 @@ function createWindow() {
     width: 960, height: 720, minWidth: 800, minHeight: 600, title: "AI声记",
   });
   mainWindow = win;
+  const sender = win.webContents;
+  const cleanup = () => finishCapture(sender);
+  sender.on("render-process-gone", cleanup);
+  sender.on("destroyed", cleanup);
+  sender.on("did-start-navigation", ({ isSameDocument, isMainFrame }) => {
+    if (isMainFrame && !isSameDocument) cleanup();
+  });
   win.on("closed", () => { mainWindow = null; });
   win.webContents.on("before-input-event", (event, input) => {
     const key = String(input.key || "").toLowerCase();
@@ -153,7 +160,45 @@ function createWindow() {
   });
 }
 
+let capture = null;
+
+function finishCapture(sender) {
+  if (!capture || capture.sender !== sender) return { ok: false, message: "没有正在进行的录音" };
+  const { writer, blocker } = capture;
+  capture = null;
+  try {
+    return writer.finish();
+  } finally {
+    powerSaveBlocker.stop(blocker);
+    if (!sender.isDestroyed()) sender.setBackgroundThrottling(true);
+  }
+}
+
 function registerIpc() {
+  ipcMain.handle("capture:start", ({ sender }) => invoke(() => {
+    if (capture || sender !== mainWindow?.webContents) return { ok: false, message: "无法开始录音" };
+    const writer = getDesktop().startRecording();
+    const blocker = powerSaveBlocker.start("prevent-app-suspension");
+    capture = { sender, writer, blocker };
+    try {
+      sender.setBackgroundThrottling(false);
+      return { ok: true };
+    } catch (error) {
+      finishCapture(sender);
+      throw error;
+    }
+  }));
+  ipcMain.handle("capture:append", ({ sender }, pcm) => {
+    if (!capture || capture.sender !== sender || capture.failed) return false;
+    try {
+      capture.writer.append(pcm);
+      return true;
+    } catch {
+      capture.failed = true;
+      return false;
+    }
+  });
+  ipcMain.handle("capture:finish", ({ sender }) => invoke(() => finishCapture(sender)));
   ipcMain.on("settings:open", (_event, section) => openSettings(section));
   ipcMain.handle("about:github", (_event, action) => invoke(async () => {
     const url = "https://github.com/aa24615/ai-voice-note";
@@ -213,6 +258,7 @@ const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
 } else {
+  app.on("will-quit", () => { if (capture) finishCapture(capture.sender); });
   app.on("second-instance", () => {
     if (!mainWindow) return createWindow();
     if (mainWindow.isMinimized()) mainWindow.restore();

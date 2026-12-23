@@ -79,7 +79,9 @@ curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8787/health
 | 平台 | 转写方式 | 使用提示 |
 | --- | --- | --- |
 | [macOS / Windows](desktop/README.md) | Whisper 或本地多人对话模型 | ⌘R / Ctrl+R 开始或停止录音，⌘F / Ctrl+F 搜索。 |
-| [Android](android/README.md) | Vosk 或本地多人对话模型 | 录音时保持应用在前台，单条最长 60 分钟。 |
+| [Android](android/README.md) | Vosk 或本地多人对话模型 | 开始录音后可锁屏、切换应用，或从通知栏停止并保存。 |
+
+**长时间录音** · 桌面端和 Android 不设录音总时长上限，每 30 分钟自动分段，停止后每段单独保存并转写。每小时约需 115 MB。电脑可以熄屏或最小化，请避免合盖休眠。空间不足、强制退出或系统中断仍可能停止录音。
 
 **微信小程序 · 开发中**
 
